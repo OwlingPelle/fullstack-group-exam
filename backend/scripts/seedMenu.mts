@@ -2,8 +2,8 @@
 import crypto from "node:crypto";
 // BatchWriteCommand låter oss skriva upp till 25 saker åt gången till DynamoDB
 import { BatchWriteCommand } from "@aws-sdk/lib-dynamodb";
-import { db } from "../src/services/db.mts";
-import { menu } from "../data/menu.mts";
+import { db } from "../src/services/db.mjs";
+import { menu } from "../data/menu.mjs";
 import type { MenuItem } from "../data/menu.mts";
 
 const TABLE_NAME = "cantina-db";
