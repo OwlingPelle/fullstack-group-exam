@@ -6,10 +6,10 @@ provider:
   name: aws
   runtime: nodejs24.x
   architecture: arm64
+  region: eu-north-1
   environment:
     STRIPE_SECRET_KEY: ${env:STRIPE_SECRET_KEY}
-    JWT_SECRET: ${file(./.env):JWT_SECRET}
-  region: eu-north-1
+    JWT_SECRET: ${env:JWT_SECRET}
   iam:
     role: ${file(./config.yml):role}
   httpApi:
@@ -36,6 +36,55 @@ functions:
       - httpApi:
           path: /menu
           method: get
+
+  createMenu:
+    handler: dist/functions/menu.createMenu
+    events:
+      - httpApi:
+          path: /menu
+          method: post
+
+  removeMenu:
+    handler: dist/functions/menu.removeMenu
+    events:
+      - httpApi:
+          path: /menu/{id}
+          method: delete
+
+  getPersonnel:
+    handler: dist/functions/personel.getPersonnelHandler
+    events:
+      - httpApi:
+          path: /personnel
+          method: get
+
+  savePersonnel:
+    handler: dist/functions/personel.savePersonnelHandler
+    events:
+      - httpApi:
+          path: /personnel
+          method: post
+
+  removePersonnel:
+    handler: dist/functions/personel.removePersonnel
+    events:
+      - httpApi:
+          path: /personnel/{id}
+          method: delete
+
+  getAdminAccount:
+    handler: dist/functions/account.getAdminAccountHandler
+    events:
+      - httpApi:
+          path: /account
+          method: get
+
+  saveAdminAccount:
+    handler: dist/functions/account.saveAdminAccountHandler
+    events:
+      - httpApi:
+          path: /account
+          method: post
 
   createPaymentIntent:
     handler: dist/functions/createPaymentIntent.handler
