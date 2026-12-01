@@ -1,12 +1,25 @@
+import { useState } from "react";
 import "./LandingPage.css";
 import BottomNav from "../../components/BottomNav";
 import Icon from "../../components/Icon";
+import OmOss from "../OmOss/OmOss";
 
 interface LandingPageProps {
-  onNavigate: (page: "landing" | "menu" | "cart" | "login" | "admin" | "staff" | "customer") => void;
+  onNavigate: (
+    page:
+      | "landing"
+      | "menu"
+      | "cart"
+      | "login"
+      | "admin"
+      | "staff"
+      | "customer",
+  ) => void;
 }
 
 function LandingPage({ onNavigate }: LandingPageProps) {
+  const [isAboutOpen, setIsAboutOpen] = useState(false);
+
   return (
     <div className="page page-frame">
       {/* Header */}
@@ -38,9 +51,21 @@ function LandingPage({ onNavigate }: LandingPageProps) {
             <span className="hero__subtitle">CANTINA</span>
           </div>
         </div>
+
+        {/* Open the About experience */}
+        <button
+          className="hero__story-button"
+          type="button"
+          onClick={() => setIsAboutOpen(true)}
+        >
+          OUR STORY
+        </button>
       </main>
 
       <BottomNav currentPage="landing" onNavigate={onNavigate} />
+
+      {/* Fullscreen About overlay */}
+      {isAboutOpen && <OmOss onClose={() => setIsAboutOpen(false)} />}
     </div>
   );
 }

@@ -1,1 +1,126 @@
-/* css kommer snart - first push test  */
+/* ========================================
+   Stars Cantina – About experience
+   ======================================== */
+
+.about {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-y: auto;
+  padding: max(5rem, calc(env(safe-area-inset-top) + 4rem)) 1.25rem
+    max(2rem, env(safe-area-inset-bottom));
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  isolation: isolate;
+}
+
+/* Decorative starfield */
+.about::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    radial-gradient(
+      1px 1px at 20% 25%,
+      var(--color-text) 50%,
+      transparent 100%
+    ),
+    radial-gradient(
+      2px 2px at 75% 15%,
+      var(--color-light-orange) 50%,
+      transparent 100%
+    ),
+    radial-gradient(
+      1px 1px at 45% 70%,
+      var(--color-text) 50%,
+      transparent 100%
+    ),
+    radial-gradient(
+      2px 2px at 90% 85%,
+      var(--color-light-orange) 50%,
+      transparent 100%
+    );
+  background-size: 220px 200px;
+  opacity: 0.55;
+  content: "";
+  pointer-events: none;
+}
+
+/* Close button */
+.about__close {
+  position: absolute;
+  top: max(1rem, env(safe-area-inset-top));
+  right: 1rem;
+  z-index: 2;
+  min-height: 44px;
+  padding: 0.65rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-label);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.about__close:hover {
+  border-color: var(--color-light-orange);
+  background-color: var(--color-border);
+}
+
+.about__close:focus-visible {
+  outline: 2px solid var(--color-light-orange);
+  outline-offset: 4px;
+}
+
+/* About content */
+.about__content {
+  width: min(100%, 34rem);
+  text-align: center;
+}
+
+.about__eyebrow {
+  margin-bottom: 1.5rem;
+  color: var(--color-orange);
+  font-family: var(--font-label);
+  font-size: clamp(0.65rem, 2.5vw, 0.8rem);
+  letter-spacing: 0.18em;
+}
+
+.about__title {
+  color: var(--color-light-orange);
+  font-family: var(--font-heading);
+  font-size: clamp(1.8rem, 8vw, 3rem);
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.about__text {
+  margin-top: 1.25rem;
+  color: var(--color-text-muted);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+/* Small screens */
+@media (max-width: 360px) {
+  .about {
+    padding-right: 1rem;
+    padding-left: 1rem;
+  }
+
+  .about__close {
+    right: 0.75rem;
+  }
+}

@@ -1,57 +1,37 @@
-import "./LandingPage.css";
-import BottomNav from "../../components/BottomNav";
-import Icon from "../../components/Icon";
+import "./OmOss.css";
 
-interface LandingPageProps {
-  onNavigate: (
-    page:
-      | "landing"
-      | "menu"
-      | "cart"
-      | "login"
-      | "admin"
-      | "staff"
-      | "customer",
-  ) => void;
+interface OmOssProps {
+  onClose: () => void;
 }
-// First push test.
-function LandingPage({ onNavigate }: LandingPageProps) {
+
+function OmOss({ onClose }: OmOssProps) {
   return (
-    <div className="page page-frame">
-      {/* Header */}
-      <header className="header">
-        <h1 className="header__title">
-          <span className="header__title-line">Om oss</span>
-          <span className="header__title-line">STARS CANTINA</span>
-        </h1>
-      </header>
+    <section
+      className="about"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="about-title"
+    >
+      <button
+        className="about__close"
+        type="button"
+        onClick={onClose}
+        aria-label="Close our story and return to the landing page"
+      >
+        Back to Cantina
+      </button>
 
-      {/* Coloured divider */}
-      <div className="color-divider" aria-hidden="true" />
+      <div className="about__content">
+        <p className="about__eyebrow">STARS CANTINA PRESENTS</p>
 
-      {/* Hero */}
-      <main className="hero">
-        <span className="hero__star hero__star--gold" aria-hidden="true" />
-        <span className="hero__star hero__star--cream" aria-hidden="true" />
+        <h2 className="about__title" id="about-title">
+          A long time ago in a galaxy far, far away...
+        </h2>
 
-        <div className="hero__content">
-          <Icon
-            className="hero__planet"
-            name="planet"
-            role="img"
-            aria-label="A planet with yellow, red, and turquoise stripes and a bright ring"
-          />
-
-          <div className="hero__wordmark" aria-label="Stars Cantina">
-            <span className="hero__title">STARS</span>
-            <span className="hero__subtitle">CANTINA</span>
-          </div>
-        </div>
-      </main>
-
-      <BottomNav currentPage="landing" onNavigate={onNavigate} />
-    </div>
+        <p className="about__text">Our story begins among the stars.</p>
+      </div>
+    </section>
   );
 }
 
-export default LandingPage;
+export default OmOss;
