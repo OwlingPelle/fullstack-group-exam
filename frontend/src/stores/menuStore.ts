@@ -18,7 +18,7 @@ const toMenuItem = (item: MenuItemApiType): MenuItem => ({
   price: item.price,
   category: item.category === 'food' ? 'Main dishes' : 'Drinks',
   // Färgen är backup.. ska vi ha kvar???
-  color: item.category === 'food' ? '#f36a2b' : '#83b9cb',
+  color: item.color ?? (item.category === 'food' ? '#f36a2b' : '#83b9cb'),
   image: item.image,
 })
 

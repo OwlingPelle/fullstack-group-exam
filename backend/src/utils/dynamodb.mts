@@ -7,4 +7,4 @@ const client = new DynamoDBClient({
 
 export const dynamodb = DynamoDBDocumentClient.from(client);
 
-export const TABLE_NAME = "cantina-db";
+export const TABLE_NAME = process.env.TABLE_NAME || "cantina-db";

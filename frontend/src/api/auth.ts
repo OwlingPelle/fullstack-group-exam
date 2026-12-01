@@ -4,6 +4,7 @@ export type AuthSession = {
   username: string;
   token: string;
   role: AccountRole;
+  email?: string;
 };
 
 export type LoginCredentials = {
@@ -22,6 +23,84 @@ export type RegistrationResponse = {
   message: string;
   user: string;
 };
+
+export function authorizationHeaders(token: string): Record<string, string> {
+  return { Authorization: `Bearer ${token}` };
+}
+
+export type OwnAccount = {
+  username: string;
+  email: string;
+  role: AccountRole;
+};
+
+function getApiUrl(): string {
+  const apiUrl = import.meta.env.VITE_API_URL?.replace(/\/+$/, "");
+  if (!apiUrl) {
+    throw new Error("Set VITE_API_URL in frontend/.env.local to your deployed backend URL.");
+  }
+  return apiUrl;
+}
+
+async function accountRequest(
+  method: "GET" | "PATCH",
+  token: string,
+  payload?: unknown,
+): Promise<unknown> {
+  const response = await fetch(`${getApiUrl()}/account/me`, {
+    method,
+    headers: {
+      ...authorizationHeaders(token),
+      ...(payload ? { "Content-Type": "application/json" } : {}),
+    },
+    ...(payload ? { body: JSON.stringify(payload) } : {}),
+  });
+
+  const rawResponse = await response.text();
+  let data: unknown;
+  try {
+    data = rawResponse ? JSON.parse(rawResponse) : {};
+  } catch {
+    data = { message: rawResponse };
+  }
+  if (!response.ok) {
+    const message = isRecord(data) && typeof data.message === "string"
+      ? data.message
+      : "Could not update account settings.";
+    throw new Error(message);
+  }
+  return data;
+}
+
+export async function getOwnAccount(token: string): Promise<OwnAccount> {
+  const data = await accountRequest("GET", token);
+  if (
+    !isRecord(data) ||
+    typeof data.username !== "string" ||
+    typeof data.email !== "string" ||
+    typeof data.role !== "string"
+  ) {
+    throw new Error("The backend account response is invalid.");
+  }
+  return {
+    username: data.username,
+    email: data.email,
+    role: normalizeRole(data.role),
+  };
+}
+
+export async function updateOwnAccount(
+  token: string,
+  currentPassword: string,
+  email: string,
+  newPassword?: string,
+): Promise<void> {
+  await accountRequest("PATCH", token, {
+    currentPassword,
+    email,
+    ...(newPassword ? { newPassword } : {}),
+  });
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
@@ -85,6 +164,7 @@ export async function login(credentials: LoginCredentials): Promise<AuthSession>
     username: credentials.username,
     token: data.token,
     role: normalizeRole(data.role),
+    ...(typeof data.email === "string" ? { email: data.email } : {}),
   };
 }
 

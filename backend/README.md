@@ -1,73 +1,78 @@
-<!--
-title: 'AWS Simple HTTP Endpoint example in NodeJS'
-description: 'This template demonstrates how to make a simple HTTP API with Node.js running on AWS Lambda and API Gateway using the Serverless Framework.'
-layout: Doc
-framework: v4
-platform: AWS
-language: nodeJS
-authorLink: 'https://github.com/serverless'
-authorName: 'Serverless, Inc.'
-authorAvatar: 'https://avatars1.githubusercontent.com/u/13742415?s=200&v=4'
--->
+# Backend
 
-# Serverless Framework Node HTTP API on AWS
+The order API stores orders in the existing `cantina-db` single table. Before
+testing through the app, the updated HTTP and WebSocket functions must be
+deployed to AWS.
 
-## TypeScript backend
+## Create a test order in DynamoDB
 
-Backend source files live in `src/` as `.mts` modules. `npm run check` type-checks
-the source, and `npm run build` emits Node.js `.mjs` files to `dist/`. The
-`npm run package` and `npm run deploy` scripts build before invoking Serverless.
+Use an existing customer login and replace `existing-customer-username` with
+its exact username. The account must have a `USER:<username>` / `PROFILE` item
+with `role` set to `customer`. A staff login used to advance the order must
+similarly have `role` set to `staff`.
 
-This template demonstrates how to make a simple HTTP API with Node.js running on AWS Lambda and API Gateway using the Serverless Framework.
-
-This template does not include any kind of persistence (database). For more advanced examples, check out the [serverless/examples repository](https://github.com/serverless/examples/) which includes Typescript, Mongo, DynamoDB and other examples.
-
-## Usage
-
-### Deployment
-
-In order to deploy the example, you need to run the following command:
-
-```
-serverless deploy
-```
-
-After running deploy, you should see output similar to:
-
-```
-Deploying "serverless-http-api" to stage "dev" (us-east-1)
-
-✔ Service deployed to stack serverless-http-api-dev (91s)
-
-endpoint: GET - https://xxxxxxxxxx.execute-api.us-east-1.amazonaws.com/
-functions:
-  hello: serverless-http-api-dev-hello (1.6 kB)
-```
-
-_Note_: In current form, after deployment, your API is public and can be invoked by anyone. For production deployments, you might want to configure an authorizer. For details on how to do that, refer to [HTTP API (API Gateway V2) event docs](https://www.serverless.com/framework/docs/providers/aws/events/http-api).
-
-### Invocation
-
-After successful deployment, you can call the created application via HTTP:
-
-```
-curl https://xxxxxxx.execute-api.us-east-1.amazonaws.com/
-```
-
-Which should result in response similar to:
+Create this item in `cantina-db` using the DynamoDB console. Replace the sample
+menu item ID/name and customer username as appropriate:
 
 ```json
-{ "message": "Go Serverless v4! Your function executed successfully!" }
+{
+  "PK": "ORDER:test-order-001",
+  "SK": "METADATA",
+  "GSI1PK": "CUSTOMER:existing-customer-username",
+  "GSI1SK": "ORDER#<current-UTC-ISO-time>#test-order-001",
+  "entityType": "ORDER",
+  "orderId": "test-order-001",
+  "customerUsername": "existing-customer-username",
+  "items": [
+    {
+      "id": "replace-with-an-existing-menu-item-id",
+      "name": "Test menu item",
+      "price": 12500,
+      "quantity": 1
+    }
+  ],
+  "totalPrice": 12500,
+  "status": "pending",
+  "createdAt": "<current-UTC-ISO-time>",
+  "updatedAt": "<current-UTC-ISO-time>"
+}
 ```
 
-### Local development
+`PK`, `SK`, `GSI1PK`, `GSI1SK`, `orderId`, `customerUsername`, `name`,
+`id`, `status`, and timestamps are strings. `price`, `quantity`, and
+`totalPrice` are numbers; prices and totals are stored in öre (so `12500`
+means 125 kr). `items` is a list of maps. Keep the `GSI1PK` username exactly
+aligned with the customer account; the customer order-history endpoint queries
+`GSI1` using that value. The existing GSI1 must have `GSI1PK` as its partition
+key, `GSI1SK` as its sort key, and project all attributes.
+Replace each timestamp placeholder with the same current UTC ISO timestamp,
+and choose an `orderId` that is unique in the table.
 
-The easiest way to develop and test your function is to use the `dev` command:
+Alternatively, create one idempotent test order from an existing customer
+account and the first available menu item:
 
-```bash
-serverless dev
+```powershell
+$env:SEED_CUSTOMER_USERNAME = "existing-customer-username"
+npm run seed:order
+Remove-Item Env:\SEED_CUSTOMER_USERNAME
 ```
 
-Dev Mode attaches your deployed function to your machine: call its endpoint as before, and your local code runs, with your function's deployed configuration and permissions. Edit the code and the next request runs the new version, with nothing to redeploy.
+The script validates that the username belongs to a customer and does not
+overwrite an existing order if run again.
 
-Press Ctrl+C to end the session; your function runs the deployed code again. Deploy with `serverless deploy` when you want your changes to stay. Learn more in the [Dev Mode guide](https://www.serverless.com/framework/docs/providers/aws/guide/dev-mode).
+After deployment, sign in as that customer and open the customer page so its
+WebSocket is connected. In a separate browser session, sign in as staff and
+advance the order from `pending` to `received`, `on the way`, then `delivered`.
+The customer tracker should update immediately. Staff order history reads all
+order records; customer order history reads only orders for the signed-in
+username.
+
+## AWS deployment prerequisites
+
+The Lambda execution role needs `execute-api:ManageConnections` on
+`arn:aws:execute-api:<region>:<account>:<websocket-api-id>/<stage>/POST/@connections/*`.
+The frontend must set `VITE_API_URL` to the deployed HTTP API and `VITE_WS_URL`
+to the WebSocket API base URL, for example
+`wss://<websocket-api-id>.execute-api.<region>.amazonaws.com/<stage>`.
+
+No AWS deployment or DynamoDB item creation is performed by these instructions.

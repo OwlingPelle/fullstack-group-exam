@@ -1,9 +1,9 @@
-// crypto används för att skapa ett slumpat, unikt id till varje rätt
-import crypto from "node:crypto";
+// crypto creates a stable ID so repeated seed runs overwrite the same items.
+import { createHash } from "node:crypto";
 // BatchWriteCommand låter oss skriva upp till 25 saker åt gången till DynamoDB
 import { BatchWriteCommand } from "@aws-sdk/lib-dynamodb";
-import { db } from "../src/services/db.mjs";
-import { menu } from "../data/menu.mjs";
+import { db } from "../src/services/db.mts";
+import { menu } from "../data/menu.mts";
 import type { MenuItem } from "../data/menu.mts";
 
 const TABLE_NAME = "cantina-db";
@@ -11,7 +11,10 @@ const TABLE_NAME = "cantina-db";
 const seedMenu = async () => {
 
     const items = menu.map((menuItem: MenuItem) => {
-        const itemId = crypto.randomUUID().slice(0, 8);
+        const itemId = createHash("sha256")
+            .update(`${menuItem.category}:${menuItem.title}:${menuItem.description}`)
+            .digest("hex")
+            .slice(0, 16);
 
         return {
             PK: `MENUITEM#${itemId}`,

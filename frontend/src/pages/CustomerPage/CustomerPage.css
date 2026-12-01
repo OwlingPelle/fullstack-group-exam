@@ -110,44 +110,64 @@
 }
 
 .customer-progress {
+  position: relative;
   margin-top: 20px;
-  padding-top: 17px;
+  padding-top: 21px;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   border-top: 1px solid var(--color-border);
   list-style: none;
 }
 
+.customer-progress__track {
+  position: absolute;
+  top: 26px;
+  left: 12.5%;
+  right: 12.5%;
+  height: 2px;
+  background: var(--color-border);
+}
+
+.customer-progress__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: #8ad2b1;
+  transition: width 450ms ease;
+}
+
+.customer-progress__traveler {
+  position: absolute;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--color-surface);
+  border-radius: 50%;
+  background: var(--color-light-orange);
+  box-shadow: 0 0 0 2px var(--color-light-orange);
+  transform: translate(-50%, -50%);
+  transition: left 450ms ease;
+}
+
 .customer-progress__step {
-  position: relative;
+  z-index: 1;
   display: grid;
   justify-items: center;
-  gap: 7px;
+  gap: 8px;
   color: var(--color-text-muted);
   font: 400 10px var(--font-label);
   text-align: center;
-}
-
-.customer-progress__step:not(:last-child)::after {
-  position: absolute;
-  top: 5px;
-  left: calc(50% + 9px);
-  width: calc(100% - 18px);
-  height: 1px;
-  background: var(--color-border);
-  content: "";
 }
 
 .customer-progress__step--complete {
   color: #8ad2b1;
 }
 
-.customer-progress__step--complete:not(:last-child)::after {
-  background: rgba(138, 210, 177, 0.6);
+.customer-progress__step--current {
+  color: var(--color-light-orange);
 }
 
 .customer-progress__marker {
-  z-index: 1;
+  z-index: 2;
   width: 11px;
   height: 11px;
   border: 2px solid var(--color-border);
@@ -158,6 +178,37 @@
 .customer-progress__step--complete .customer-progress__marker {
   border-color: #8ad2b1;
   background: #8ad2b1;
+}
+
+.customer-progress__step--current .customer-progress__marker {
+  border-color: var(--color-light-orange);
+  background: var(--color-light-orange);
+  box-shadow: 0 0 0 4px rgba(242, 179, 61, 0.16);
+}
+
+.customer-live-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--color-text-muted);
+  font: 500 10px var(--font-label);
+  white-space: nowrap;
+}
+
+.customer-live-indicator span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #b17c6c;
+}
+
+.customer-live-indicator--connected span {
+  background: #8ad2b1;
+  box-shadow: 0 0 0 4px rgba(138, 210, 177, 0.12);
+}
+
+.customer-status--pending {
+  color: var(--color-text-muted);
 }
 
 @media (max-width: 700px) {
@@ -171,5 +222,12 @@
 
   .customer-progress__step {
     font-size: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .customer-progress__fill,
+  .customer-progress__traveler {
+    transition-duration: 0.01ms;
   }
 }

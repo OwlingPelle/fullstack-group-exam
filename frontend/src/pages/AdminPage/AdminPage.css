@@ -316,6 +316,7 @@
 
 .admin-row__actions {
   display: flex;
+  align-items: center;
   gap: 6px;
 }
 
@@ -326,12 +327,17 @@
 }
 
 .admin-pill {
-  padding: 6px 10px;
+  min-height: 28px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   color: var(--color-text-muted);
   border: 1px solid var(--color-border);
   border-radius: 999px;
   font: 400 10px var(--font-label);
   letter-spacing: 0.04em;
+  line-height: 1;
   text-transform: uppercase;
   white-space: nowrap;
 }
@@ -345,10 +351,14 @@
 .admin-button {
   min-height: 38px;
   padding: 0 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border: 1px solid transparent;
   border-radius: 999px;
   font: 500 11px var(--font-label);
   letter-spacing: 0.025em;
+  line-height: 1;
   white-space: nowrap;
   cursor: pointer;
   transition: transform 150ms ease, background 150ms ease, border-color 150ms ease;
@@ -535,6 +545,11 @@
 
 .admin-form-error {
   color: #ff9a88;
+  font-size: 13px;
+}
+
+.admin-form-success {
+  color: #8ad2b1;
   font-size: 13px;
 }
 

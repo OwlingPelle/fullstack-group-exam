@@ -1,5 +1,5 @@
 
-import { PutCommand, QueryCommand } from "@aws-sdk/lib-dynamodb";
+import { GetCommand, PutCommand, QueryCommand } from "@aws-sdk/lib-dynamodb";
 
 import { dynamodb, TABLE_NAME } from "../utils/dynamodb.mjs";
 
@@ -11,27 +11,55 @@ export interface AdminAccount {
 }
 
 export const getAdminAccount = async (
-  id: string
+  username: string
 ): Promise<AdminAccount | null> => {
   const result = await dynamodb.send(
-    new QueryCommand({
+    new GetCommand({
       TableName: TABLE_NAME,
-      KeyConditionExpression: "PK = :pk AND SK = :sk",
-      ExpressionAttributeValues: {
-        ":pk": "ADMIN",
-        ":sk": `ADMIN#${id}`,
+      Key: {
+        PK: "ADMIN",
+        SK: `ADMIN#${username}`,
       },
     })
   );
 
-  const item = result.Items?.[0];
+  let item = result.Item;
+  if (!item) {
+    const user = await dynamodb.send(
+      new GetCommand({
+        TableName: TABLE_NAME,
+        Key: { PK: `USER:${username}`, SK: "PROFILE" },
+      }),
+    );
+    const email =
+      typeof user.Item?.email === "string"
+        ? user.Item.email
+        : typeof user.Item?.GSI1PK === "string"
+          ? user.Item.GSI1PK
+          : undefined;
+
+    if (email) {
+      const legacyAccounts = await dynamodb.send(
+        new QueryCommand({
+          TableName: TABLE_NAME,
+          KeyConditionExpression: "PK = :pk",
+          ExpressionAttributeValues: { ":pk": "ADMIN" },
+        }),
+      );
+      item = legacyAccounts.Items?.find(
+        (candidate) =>
+          typeof candidate.email === "string" &&
+          candidate.email.toLowerCase() === email.toLowerCase(),
+      );
+    }
+  }
 
   if (!item) {
     return null;
   }
 
   return {
-    id: item.SK.replace("ADMIN#", ""),
+    id: username,
     name: item.name,
     email: item.email,
     role: "admin",

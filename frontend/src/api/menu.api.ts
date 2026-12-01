@@ -1,5 +1,6 @@
 // Använder samma typer som menysidan, så att alla delar av appen pratar samma "språk"
 import type { MenuItem, MenuItemApiType } from "../types/menu.types";
+import { authorizationHeaders } from "./auth";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -11,7 +12,7 @@ const toMenuItem = (item: MenuItemApiType): MenuItem => ({
   description: item.description,
   price: item.price,
   category: item.category === "food" ? "Main dishes" : "Drinks",
-  color: item.category === "food" ? "#f36a2b" : "#83b9cb",
+  color: item.color ?? (item.category === "food" ? "#f36a2b" : "#83b9cb"),
   image: item.image,
 });
 
@@ -23,11 +24,14 @@ const toApiItem = (item: MenuItem): MenuItemApiType => ({
   price: item.price,
   category: item.category === "Drinks" ? "drinks" : "food",
   image: item.image ?? "", // tom sträng om rätten saknar bild
+  color: item.color,
 });
 
 // Hämtar alla rätter och översätter dem till frontend-formatet
-export const getMenuItems = async (): Promise<MenuItem[]> => {
-  const response = await fetch(`${API_URL}/menu`);
+export const getMenuItems = async (token: string): Promise<MenuItem[]> => {
+  const response = await fetch(`${API_URL}/menu`, {
+    headers: authorizationHeaders(token),
+  });
 
   if (!response.ok) {
     throw new Error("Could not fetch menu");
@@ -38,10 +42,10 @@ export const getMenuItems = async (): Promise<MenuItem[]> => {
 };
 
 // Översätter rätten till backend-formatet innan den skickas
-export const saveMenuItem = async (item: MenuItem): Promise<void> => {
+export const saveMenuItem = async (item: MenuItem, token: string): Promise<void> => {
   const response = await fetch(`${API_URL}/menu`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { ...authorizationHeaders(token), "Content-Type": "application/json" },
     body: JSON.stringify(toApiItem(item)),
   });
 
@@ -51,9 +55,10 @@ export const saveMenuItem = async (item: MenuItem): Promise<void> => {
 };
 
 // id:t i frontend är samma som itemId i backend, så det kan skickas som det är
-export const deleteMenuItem = async (id: string): Promise<void> => {
+export const deleteMenuItem = async (id: string, token: string): Promise<void> => {
   const response = await fetch(`${API_URL}/menu/${id}`, {
     method: "DELETE",
+    headers: authorizationHeaders(token),
   });
 
   if (!response.ok) {
