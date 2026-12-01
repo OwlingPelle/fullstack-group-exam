@@ -34,7 +34,8 @@ export const handler = middy<LoginEvent, HttpResponse>(async (event: LoginEvent)
     return sendResponse(200, { 
         message : 'Login successful',
         token : signToken({ username: user.username, role: user.role }),
-        role: user.role
+        role: user.role,
+        email: user.email ?? "",
      })
 }).use(httpJsonBodyParser())
 .use(httpErrorHandler())
