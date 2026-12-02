@@ -3,12 +3,20 @@ import "./OmOss.css";
 
 interface OmOssProps {
   onClose: () => void;
+  isMusicPlaying: boolean;
+  audioMessage: string;
+  onToggleMusic: () => void;
 }
 
-function OmOss({ onClose }: OmOssProps) {
+function OmOss({
+  onClose,
+  isMusicPlaying,
+  audioMessage,
+  onToggleMusic,
+}: OmOssProps) {
   // Allow the visitor to close the experience with Escape.
   useEffect(() => {
-    function handleKeyDown(event: KeyboardEvent) {
+    function handleKeyDown(event: KeyboardEvent): void {
       if (event.key === "Escape") {
         onClose();
       }
@@ -16,7 +24,6 @@ function OmOss({ onClose }: OmOssProps) {
 
     window.addEventListener("keydown", handleKeyDown);
 
-    // Remove the event listener when the component closes.
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
@@ -29,6 +36,7 @@ function OmOss({ onClose }: OmOssProps) {
       aria-modal="true"
       aria-labelledby="about-title"
     >
+      {/* Close button */}
       <button
         className="about__close"
         type="button"
@@ -38,19 +46,15 @@ function OmOss({ onClose }: OmOssProps) {
         Back to Cantina
       </button>
 
+      {/* Animation stage */}
       <main className="about__stage">
-        {/* Opening introduction */}
         <p className="about__intro">
-          Website Cantina Created By: <br />
-          Vincent - Per - Leo & Boss
+          A long time ago in a galaxy far, far away...
         </p>
 
-        {/* Animated story crawl */}
         <div className="about__crawl">
           <div className="about__crawl-content">
-            <p className="about__episode">
-              A long time ago in a school far, far away...
-            </p>
+            <p className="about__episode">Episode I</p>
 
             <h2 className="about__crawl-title" id="about-title">
               The Cantina Awakens
@@ -75,6 +79,27 @@ function OmOss({ onClose }: OmOssProps) {
           </div>
         </div>
       </main>
+
+      {/* Music controls */}
+      <div className="about__audio-controls">
+        <button
+          className="about__audio-button"
+          type="button"
+          onClick={onToggleMusic}
+          aria-label={
+            isMusicPlaying ? "Pause background music" : "Play background music"
+          }
+          aria-pressed={isMusicPlaying}
+        >
+          {isMusicPlaying ? "PAUSE MUSIC" : "PLAY MUSIC"}
+        </button>
+
+        {audioMessage && (
+          <p className="about__audio-status" role="status" aria-live="polite">
+            {audioMessage}
+          </p>
+        )}
+      </div>
     </section>
   );
 }
