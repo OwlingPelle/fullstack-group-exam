@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import "./OmOss.css";
 
 interface OmOssProps {
@@ -5,6 +6,22 @@ interface OmOssProps {
 }
 
 function OmOss({ onClose }: OmOssProps) {
+  // Allow the visitor to close the experience with Escape.
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        onClose();
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    // Remove the event listener when the component closes.
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [onClose]);
+
   return (
     <section
       className="about"
@@ -21,15 +38,43 @@ function OmOss({ onClose }: OmOssProps) {
         Back to Cantina
       </button>
 
-      <div className="about__content">
-        <p className="about__eyebrow">STARS CANTINA PRESENTS</p>
+      <main className="about__stage">
+        {/* Opening introduction */}
+        <p className="about__intro">
+          Website Cantina Created By: <br />
+          Vincent - Per - Leo & Boss
+        </p>
 
-        <h2 className="about__title" id="about-title">
-          A long time ago in a galaxy far, far away...
-        </h2>
+        {/* Animated story crawl */}
+        <div className="about__crawl">
+          <div className="about__crawl-content">
+            <p className="about__episode">
+              A long time ago in a school far, far away...
+            </p>
 
-        <p className="about__text">Our story begins among the stars.</p>
-      </div>
+            <h2 className="about__crawl-title" id="about-title">
+              The Cantina Awakens
+            </h2>
+
+            <p>
+              Across a galaxy filled with distant worlds and unexpected
+              encounters, one cantina brings travelers together.
+            </p>
+
+            <p>
+              From busy spaceports to the quiet edges of the galaxy, guests
+              arrive seeking good food, familiar faces, and a place to recharge.
+            </p>
+
+            <p>
+              Here, every visitor has a seat, every meal is part of the journey,
+              and every night brings a new story.
+            </p>
+
+            <p>Your adventure starts at Stars Cantina.</p>
+          </div>
+        </div>
+      </main>
     </section>
   );
 }
