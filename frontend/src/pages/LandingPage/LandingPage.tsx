@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import "./LandingPage.css";
 import BottomNav from "../../components/BottomNav";
 import Icon from "../../components/Icon";
@@ -19,109 +19,241 @@ interface LandingPageProps {
 
 function LandingPage({ onNavigate }: LandingPageProps) {
   const [isAboutOpen, setIsAboutOpen] = useState(false);
-  const [isMusicPlaying, setIsMusicPlaying] = useState(false);
-  const [audioMessage, setAudioMessage] = useState("");
+  const [isAboutMusicPlaying, setIsAboutMusicPlaying] = useState(false);
+  const [aboutAudioMessage, setAboutAudioMessage] = useState("");
 
-  const audioRef = useRef<HTMLAudioElement>(null);
+  const landingAudioRef = useRef<HTMLAudioElement>(null);
+  const aboutAudioRef = useRef<HTMLAudioElement>(null);
 
-  // Start music directly from the visitor's interaction.
-  async function playMusic(): Promise<void> {
-    const audio = audioRef.current;
+  const landingMusicStartedRef = useRef(false);
+  const landingMusicStartingRef = useRef(false);
 
-    if (!audio) {
-      setAudioMessage("The music player could not be found.");
+  // Start Landing Page music.
+  const playLandingMusic = useCallback(async (): Promise<void> => {
+    const audio = landingAudioRef.current;
+
+    if (
+      !audio ||
+      landingMusicStartedRef.current ||
+      landingMusicStartingRef.current
+    ) {
       return;
     }
+
+    landingMusicStartingRef.current = true;
 
     try {
       await audio.play();
 
-      setIsMusicPlaying(true);
-      setAudioMessage("");
+      if (!audio.paused) {
+        landingMusicStartedRef.current = true;
+      }
     } catch (error: unknown) {
-      console.error("[LandingPage] Music playback failed:", error);
-
       const errorName =
         error instanceof DOMException ? error.name : "UnknownError";
 
       if (errorName === "NotAllowedError") {
-        setAudioMessage(
-          "Your browser blocked automatic playback. Press Play Music to start.",
+        console.info(
+          "[LandingPage] Waiting for visitor interaction to start music.",
         );
       } else {
-        setAudioMessage(
-          "The music could not be started. Please check the music file.",
-        );
+        console.error("[LandingPage] Music playback failed:", error);
       }
-
-      setIsMusicPlaying(false);
+    } finally {
+      landingMusicStartingRef.current = false;
     }
-  }
+  }, []);
 
-  // Open the About experience and immediately attempt playback.
-  function handleOpenAbout(): void {
-    setIsAboutOpen(true);
-    void playMusic();
-  }
-
-  // Toggle music playback.
-  function handleMusicToggle(): void {
-    const audio = audioRef.current;
+  // Pause Landing Page music.
+  function pauseLandingMusic(reset = false): void {
+    const audio = landingAudioRef.current;
 
     if (!audio) {
       return;
     }
 
-    if (audio.paused) {
-      void playMusic();
-    } else {
-      audio.pause();
-      setIsMusicPlaying(false);
-      setAudioMessage("");
-    }
-  }
+    audio.pause();
+    landingMusicStartedRef.current = false;
 
-  // Stop music and reset playback when leaving About.
-  function handleCloseAbout(): void {
-    const audio = audioRef.current;
-
-    if (audio) {
-      audio.pause();
-
+    if (reset) {
       try {
         audio.currentTime = 0;
       } catch (error: unknown) {
         console.error("[LandingPage] Could not reset music:", error);
       }
     }
-
-    setIsMusicPlaying(false);
-    setAudioMessage("");
-    setIsAboutOpen(false);
   }
 
-  // Handle errors when the MP3 file cannot load.
-  function handleAudioError(): void {
-    const error = audioRef.current?.error;
+  // Start About music and stop Landing Page music.
+  async function playAboutMusic(): Promise<void> {
+    pauseLandingMusic(true);
 
-    console.error("[LandingPage] Audio loading error:", error);
+    const audio = aboutAudioRef.current;
 
-    setIsMusicPlaying(false);
-    setAudioMessage(
-      "The music file could not be loaded. Please check the file path.",
+    if (!audio) {
+      setAboutAudioMessage("The About music player could not be found.");
+      return;
+    }
+
+    try {
+      await audio.play();
+
+      setIsAboutMusicPlaying(true);
+      setAboutAudioMessage("");
+    } catch (error: unknown) {
+      console.error("[LandingPage] About music playback failed:", error);
+
+      setIsAboutMusicPlaying(false);
+      setAboutAudioMessage(
+        "The music could not start. Press Play Music to try again.",
+      );
+    }
+  }
+
+  // Pause About music.
+  function pauseAboutMusic(reset = false): void {
+    const audio = aboutAudioRef.current;
+
+    if (!audio) {
+      return;
+    }
+
+    audio.pause();
+
+    if (reset) {
+      try {
+        audio.currentTime = 0;
+      } catch (error: unknown) {
+        console.error("[LandingPage] Could not reset About music:", error);
+      }
+    }
+
+    setIsAboutMusicPlaying(false);
+  }
+
+  // Toggle About music.
+  function handleAboutMusicToggle(): void {
+    if (isAboutMusicPlaying) {
+      pauseAboutMusic();
+    } else {
+      void playAboutMusic();
+    }
+  }
+
+  // Open About.
+  function handleOpenAbout(): void {
+    setIsAboutOpen(true);
+    void playAboutMusic();
+  }
+
+  // Close About and return to Landing music.
+  function handleCloseAbout(): void {
+    pauseAboutMusic(true);
+    setAboutAudioMessage("");
+    setIsAboutOpen(false);
+
+    void playLandingMusic();
+  }
+
+  // Handle audio file errors.
+  function handleLandingAudioError(): void {
+    console.error(
+      "[LandingPage] Landing music file could not be loaded:",
+      landingAudioRef.current?.error,
     );
   }
 
+  function handleAboutAudioError(): void {
+    console.error(
+      "[LandingPage] About music file could not be loaded:",
+      aboutAudioRef.current?.error,
+    );
+
+    setIsAboutMusicPlaying(false);
+    setAboutAudioMessage(
+      "The About music file could not be loaded. Check the file path.",
+    );
+  }
+
+  // Attempt automatic playback when Landing Page opens.
+  useEffect(() => {
+    void playLandingMusic();
+
+    return () => {
+      [landingAudioRef.current, aboutAudioRef.current].forEach((audio) => {
+        if (!audio) {
+          return;
+        }
+
+        audio.pause();
+
+        try {
+          audio.currentTime = 0;
+        } catch (error: unknown) {
+          console.error("[LandingPage] Audio cleanup failed:", error);
+        }
+      });
+    };
+  }, [playLandingMusic]);
+
+  // Retry playback after the visitor's first interaction.
+  useEffect(() => {
+    if (isAboutOpen || landingMusicStartedRef.current) {
+      return;
+    }
+
+    function handleFirstInteraction(event: Event): void {
+      if (
+        isAboutOpen ||
+        landingMusicStartedRef.current ||
+        landingMusicStartingRef.current
+      ) {
+        return;
+      }
+
+      const target = event.target;
+
+      // Do not start Landing music when opening About
+      // or navigating to another page.
+      if (
+        target instanceof Element &&
+        target.closest(".hero__story-button, .bottom-nav")
+      ) {
+        return;
+      }
+
+      void playLandingMusic();
+    }
+
+    window.addEventListener("click", handleFirstInteraction, true);
+    window.addEventListener("keydown", handleFirstInteraction, true);
+
+    return () => {
+      window.removeEventListener("click", handleFirstInteraction, true);
+      window.removeEventListener("keydown", handleFirstInteraction, true);
+    };
+  }, [isAboutOpen, playLandingMusic]);
+
   return (
     <div className="page page-frame">
-      {/* Persistent audio element */}
+      {/* Landing Page music */}
       <audio
-        ref={audioRef}
+        ref={landingAudioRef}
         src="/audio/luis_humanoide-the-path-of-the-force-inspired-by-star-wars-405335.mp3"
         loop
         preload="auto"
         hidden
-        onError={handleAudioError}
+        onError={handleLandingAudioError}
+      />
+
+      {/* About music */}
+      <audio
+        ref={aboutAudioRef}
+        src="/audio/luis_humanoide-star-wars-style-march-165111.mp3"
+        loop
+        preload="auto"
+        hidden
+        onError={handleAboutAudioError}
       />
 
       {/* Header */}
@@ -169,9 +301,9 @@ function LandingPage({ onNavigate }: LandingPageProps) {
       {isAboutOpen && (
         <OmOss
           onClose={handleCloseAbout}
-          isMusicPlaying={isMusicPlaying}
-          audioMessage={audioMessage}
-          onToggleMusic={handleMusicToggle}
+          isMusicPlaying={isAboutMusicPlaying}
+          audioMessage={aboutAudioMessage}
+          onToggleMusic={handleAboutMusicToggle}
         />
       )}
     </div>

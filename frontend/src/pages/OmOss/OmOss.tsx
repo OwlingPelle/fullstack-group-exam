@@ -49,33 +49,47 @@ function OmOss({
       {/* Animation stage */}
       <main className="about__stage">
         <p className="about__intro">
-          A long time ago in a galaxy far, far away...
+          A long time ago in a school far, far away in Sweden...
         </p>
 
         <div className="about__crawl">
           <div className="about__crawl-content">
-            <p className="about__episode">Episode I</p>
+            <p className="about__episode">
+              Skapad av <br /> VICENT - PER - BOSS & LEO
+            </p>
 
             <h2 className="about__crawl-title" id="about-title">
               The Cantina Awakens
             </h2>
 
             <p>
-              Across a galaxy filled with distant worlds and unexpected
-              encounters, one cantina brings travelers together.
+              I ett kallt land som heter Sverige. Fick ett par studenter en
+              jobbig uppgift att skapa ett grupp arbete. Ont anat behövde vi
+              skapa en sista grupp arbete. Alla eleverna i Karlstad var redan
+              trötta och slitna av allt arbete och errors. Men nu är målet nära.{" "}
+              <br /> Vincent , per , boss och leo har nu en sista utmaning att
+              skapa ett projekt för att få Jesper kjesaren av uppgifter och
+              härskare på Karlstad Universitet.
             </p>
 
             <p>
-              From busy spaceports to the quiet edges of the galaxy, guests
-              arrive seeking good food, familiar faces, and a place to recharge.
+              Jesper är kjesaren av utbilldingen. Rättvist kjesare med goda
+              förväntingar styr Jesper över alla grupper med en hård hanske av
+              "Det är inte så svårt"
             </p>
 
             <p>
-              Here, every visitor has a seat, every meal is part of the journey,
-              and every night brings a new story.
+              Star Cantin är platsen där trött elever och lärare kan mötas för
+              att ta sig en avkoppling, med musik, mat, drycker. En plats där
+              alla är välkommna så länge man betalar. Alla musik rättighter går
+              till luis_humanoide och pixabay. Och musiken används för skol
+              projekt som är tilldelad av Karlstad folkuniversitetet.
             </p>
 
-            <p>Your adventure starts at Stars Cantina.</p>
+            <p>
+              Dett är sagan om hur Vincent , Per , Boss & Leo överlevde klass
+              kullen år 2026.
+            </p>
           </div>
         </div>
       </main>
