@@ -10,6 +10,7 @@ export interface MenuItem {
   price: number;
   category: "food" | "drinks";
   image: string;
+  color?: string;
 }
 
 // Hämtar alla menyrätter via indexet GSI1 (alla rätter har GSI1PK = "MENU")
@@ -31,6 +32,7 @@ export const getMenuItems = async (): Promise<MenuItem[]> => {
     price: item.price,
     category: item.category,
     image: item.image,
+    color: item.color,
   }));
 };
 
