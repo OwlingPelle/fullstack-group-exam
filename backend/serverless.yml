@@ -81,6 +81,13 @@ functions:
           path: /account/me
           method: patch
 
+  deleteOwnAccount:
+    handler: dist/functions/account.deleteOwnAccountHandler
+    events:
+      - httpApi:
+          path: /account/me
+          method: delete
+
   updateManagedAccount:
     handler: dist/functions/account.updateManagedAccountHandler
     events:
@@ -94,6 +101,13 @@ functions:
       - httpApi:
           path: /staff-accounts
           method: get
+
+  deleteStaffAccount:
+    handler: dist/functions/account.deleteStaffAccountHandler
+    events:
+      - httpApi:
+          path: /staff-accounts/{username}
+          method: delete
 
   getCustomerAccounts:
     handler: dist/functions/account.getCustomerAccountsHandler

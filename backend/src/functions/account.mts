@@ -11,6 +11,8 @@ import { z } from "zod";
 import { comparePassword, hashPassword } from "../utils/bcrypt.mjs";
 import {
   getCustomerAccounts,
+  deleteOwnAccount,
+  deleteStaffAccount,
   getStaffAccounts,
   getUser,
   updateAccountAsAdmin,
@@ -346,4 +348,75 @@ export const getStaffAccountsHandler = middy(getStaffAccountsImpl)
 export const getCustomerAccountsHandler = middy(getCustomerAccountsImpl)
   .use(authenticateUser())
   .use(requireAdmin())
+  .use(httpErrorHandler());
+
+const deleteStaffAccountImpl: APIGatewayProxyHandlerV2 = async (event) => {
+  const username = event.pathParameters?.username;
+  if (!username) {
+    return {
+      statusCode: 400,
+      body: JSON.stringify({ message: "Account username is required" }),
+    };
+  }
+
+  await deleteStaffAccount(username);
+  return {
+    statusCode: 200,
+    body: JSON.stringify({ message: "Staff account removed" }),
+  };
+};
+
+export const deleteStaffAccountHandler = middy(deleteStaffAccountImpl)
+  .use(authenticateUser())
+  .use(requireAdmin())
+  .use(httpErrorHandler());
+
+const deleteOwnAccountSchema = z.object({
+  currentPassword: z.string().min(1),
+});
+
+const deleteOwnAccountImpl: APIGatewayProxyHandlerV2 = async (event) => {
+  if (!event.body) {
+    return {
+      statusCode: 400,
+      body: JSON.stringify({ message: "Request body is required" }),
+    };
+  }
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(event.body);
+  } catch {
+    return {
+      statusCode: 400,
+      body: JSON.stringify({ message: "Invalid JSON in request body" }),
+    };
+  }
+
+  const result = deleteOwnAccountSchema.safeParse(parsed);
+  if (!result.success) {
+    return {
+      statusCode: 400,
+      body: JSON.stringify({ message: "Current password is required" }),
+    };
+  }
+
+  const username = getAuthenticatedUsername(event);
+  const user = await getUser(username);
+  if (!user || !(await comparePassword(result.data.currentPassword, user.password))) {
+    return {
+      statusCode: 401,
+      body: JSON.stringify({ message: "Current password is incorrect" }),
+    };
+  }
+
+  await deleteOwnAccount(username);
+  return {
+    statusCode: 200,
+    body: JSON.stringify({ message: "Account deleted" }),
+  };
+};
+
+export const deleteOwnAccountHandler = middy(deleteOwnAccountImpl)
+  .use(authenticateUser())
   .use(httpErrorHandler());

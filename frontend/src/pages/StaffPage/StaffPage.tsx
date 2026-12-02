@@ -208,6 +208,8 @@ function StaffPage({
           initialEmail={email}
           onClose={() => setShowAccountSettings(false)}
           onEmailChanged={onEmailChanged}
+          allowDelete
+          onAccountDeleted={onLogout}
         />
       )}
     </main>
