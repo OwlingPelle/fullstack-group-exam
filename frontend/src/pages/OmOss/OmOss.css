@@ -119,7 +119,7 @@
   width: min(78vw, 34rem);
   color: var(--color-light-orange);
   font-family: var(--font-body);
-  font-size: clamp(0.85rem, 3.6vw, 1.25rem);
+  font-size: clamp(0.95rem, 4vw, 1.25rem);
   line-height: 1.65;
   letter-spacing: 0.035em;
   text-align: justify;
