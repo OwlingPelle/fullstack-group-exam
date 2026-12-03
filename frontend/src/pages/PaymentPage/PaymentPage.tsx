@@ -19,7 +19,9 @@ import "./PaymentPage.css";
 // Our publishable TEST key from Stripe (starts with "pk_test_").
 // It comes from the file frontend/.env.local.
 // loadStripe is outside the component so Stripe only loads once.
-const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY);
+const stripePromise = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY
+    ? loadStripe(import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY)
+    : null;
 
 // Stripe's card fields can't read our CSS, so we give them our colors here
 const appearance : Appearance = {
@@ -120,34 +122,28 @@ const PaymentPage = ({ onBack, onPaid } : PropType) => {
                 <OrderSummary orderLines={ orderLines } total={ total } />
 
                 {/* Something went wrong when the payment was created */}
-                {
-                    errorMessage && (
-                        <p className="payment__error">{ errorMessage }</p>
-                    )
-                }
+                {errorMessage && (
+                    <p className="payment__error">{ errorMessage }</p>
+                )}
 
                 {/* Still waiting for the backend */}
-                {
-                    !clientSecret && !errorMessage && (
-                        <p className="payment__message">Loading payment...</p>
-                    )
-                }
+                {!clientSecret && !errorMessage && (
+                    <p className="payment__message">Loading payment...</p>
+                )}
 
                 {/* Ready: show Stripe's card fields */}
-                {
-                    clientSecret && (
-                        <Elements
-                            stripe={ stripePromise }
-                            options={{ clientSecret, appearance, fonts, locale : "en" }}
-                        >
-                            <CheckoutForm
-                                formId={ FORM_ID }
-                                onPaid={ onPaid }
-                                setIsPaying={ setIsPaying }
-                            />
-                        </Elements>
-                    )
-                }
+                {clientSecret && stripePromise && (
+                    <Elements
+                        stripe={ stripePromise }
+                        options={{ clientSecret, appearance, fonts, locale : "en" }}
+                    >
+                        <CheckoutForm
+                            formId={ FORM_ID }
+                            onPaid={ onPaid }
+                            setIsPaying={ setIsPaying }
+                        />
+                    </Elements>
+                )}
 
                 <p className="payment__secure">
                     {/* A padlock. aria-hidden: screen readers skip it */}

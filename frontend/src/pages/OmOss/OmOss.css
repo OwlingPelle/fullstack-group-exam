@@ -1,0 +1,296 @@
+/* ========================================
+   Stars Cantina – About experience
+   ======================================== */
+
+.about {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: hidden;
+  padding: max(5rem, calc(env(safe-area-inset-top) + 4rem)) 1.25rem
+    max(2rem, env(safe-area-inset-bottom));
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  isolation: isolate;
+}
+
+/* Space background */
+.about::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    radial-gradient(
+      1px 1px at 20% 25%,
+      var(--color-text) 50%,
+      transparent 100%
+    ),
+    radial-gradient(
+      2px 2px at 75% 15%,
+      var(--color-light-orange) 50%,
+      transparent 100%
+    ),
+    radial-gradient(
+      1px 1px at 45% 70%,
+      var(--color-text) 50%,
+      transparent 100%
+    ),
+    radial-gradient(
+      2px 2px at 90% 85%,
+      var(--color-light-orange) 50%,
+      transparent 100%
+    );
+  background-size: 220px 200px;
+  opacity: 0.55;
+  content: "";
+  pointer-events: none;
+}
+
+/* Close button */
+.about__close {
+  position: absolute;
+  top: max(1rem, env(safe-area-inset-top));
+  right: 1rem;
+  z-index: 2;
+  min-height: 44px;
+  padding: 0.65rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-label);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.about__close:hover {
+  border-color: var(--color-light-orange);
+  background-color: var(--color-border);
+}
+
+.about__close:focus-visible {
+  outline: 2px solid var(--color-light-orange);
+  outline-offset: 4px;
+}
+
+/* Animation stage */
+.about__stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  perspective: 350px;
+  perspective-origin: 50% 35%;
+  transform-style: preserve-3d;
+}
+
+/* Opening introduction */
+.about__intro {
+  position: absolute;
+  top: 42%;
+  left: 50%;
+  width: min(85%, 30rem);
+  transform: translate(-50%, -50%);
+  color: var(--color-light-orange);
+  font-family: var(--font-label);
+  font-size: clamp(0.85rem, 3.6vw, 1.2rem);
+  line-height: 1.7;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-shadow: 0 0 12px rgba(242, 179, 61, 0.35);
+  opacity: 0;
+  animation: about-intro 46s linear infinite;
+}
+
+/* Story crawl */
+.about__crawl {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: min(78vw, 34rem);
+  color: var(--color-light-orange);
+  font-family: var(--font-body);
+  font-size: clamp(0.95rem, 4vw, 1.25rem);
+  line-height: 1.65;
+  letter-spacing: 0.035em;
+  text-align: justify;
+  text-shadow: 0 0 8px rgba(242, 179, 61, 0.15);
+  opacity: 0;
+  transform-origin: 50% 100%;
+  animation: about-crawl 46s linear infinite;
+  will-change: transform, opacity;
+}
+
+.about__crawl-content p {
+  margin-bottom: 1.6rem;
+}
+
+.about__episode {
+  font-family: var(--font-label);
+  font-size: 0.9em;
+  text-align: center;
+}
+
+.about__crawl-title {
+  margin-bottom: 2rem;
+  color: var(--color-light-orange);
+  font-family: var(--font-heading);
+  font-size: clamp(1.7rem, 7vw, 2.5rem);
+  font-weight: 400;
+  line-height: 1.2;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+/* Music controls */
+.about__audio-controls {
+  position: absolute;
+  bottom: max(1.25rem, env(safe-area-inset-bottom));
+  left: 50%;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+  width: min(90%, 24rem);
+  transform: translateX(-50%);
+}
+
+.about__audio-button {
+  min-height: 44px;
+  padding: 0.7rem 1.5rem;
+  border: 1px solid var(--color-light-orange);
+  border-radius: 999px;
+  background-color: var(--color-surface);
+  color: var(--color-light-orange);
+  font-family: var(--font-label);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.about__audio-button:hover {
+  background-color: var(--color-orange);
+  color: var(--color-bg);
+  transform: translateY(-2px);
+}
+
+.about__audio-button:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 4px;
+}
+
+.about__audio-status {
+  max-width: 100%;
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  background-color: var(--color-surface);
+  color: var(--color-text-muted);
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* Opening sequence */
+@keyframes about-intro {
+  0%,
+  5% {
+    opacity: 0;
+  }
+
+  7%,
+  14% {
+    opacity: 1;
+  }
+
+  17%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Infinite 3D crawl */
+@keyframes about-crawl {
+  0%,
+  15% {
+    opacity: 0;
+    transform: translateX(-50%) rotateX(25deg) translateY(0);
+  }
+
+  16% {
+    opacity: 1;
+    transform: translateX(-50%) rotateX(25deg) translateY(0);
+  }
+
+  94% {
+    opacity: 1;
+    transform: translateX(-50%) rotateX(25deg) translateY(calc(-100% - 110vh));
+  }
+
+  98%,
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) rotateX(25deg) translateY(calc(-100% - 110vh));
+  }
+}
+
+/* Accessibility: respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .about {
+    display: block;
+    overflow-y: auto;
+  }
+
+  .about__stage {
+    position: relative;
+    inset: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100%;
+    overflow: visible;
+    padding: 7rem 0 2rem;
+    perspective: none;
+  }
+
+  .about__intro {
+    position: static;
+    width: 100%;
+    margin-bottom: 2rem;
+    transform: none;
+    opacity: 1;
+    animation: none;
+  }
+
+  .about__crawl {
+    position: static;
+    width: min(85%, 34rem);
+    transform: none;
+    opacity: 1;
+    animation: none;
+    will-change: auto;
+  }
+
+  .about__audio-controls {
+    position: relative;
+    bottom: auto;
+    left: auto;
+    margin: 1rem auto 0;
+    transform: none;
+  }
+}

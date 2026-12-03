@@ -1,7 +1,5 @@
 import { QueryCommand } from "@aws-sdk/lib-dynamodb";
-import { db } from "../../services/db.mjs";
-
-const TABLE_NAME: string = "cantina-db";
+import { db, TABLE_NAME } from "../../services/db.mjs";
 
 type MenuEvent = {
     queryStringParameters?: {

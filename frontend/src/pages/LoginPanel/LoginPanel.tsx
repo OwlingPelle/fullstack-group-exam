@@ -103,7 +103,7 @@ function LoginPanel({
                 type="email"
                 id="email"
                 name="email"
-                placeholder="namn@exempel.se"
+                placeholder="name@example.com"
                 required
               />
             </div>
@@ -116,7 +116,7 @@ function LoginPanel({
               id="password"
               name="password"
               placeholder="********"
-              minLength={4}
+              minLength={isRegistering ? 8 : 4}
               autoComplete={isRegistering ? "new-password" : "current-password"}
               required
             />
@@ -131,19 +131,19 @@ function LoginPanel({
                 id="confirmPassword"
                 name="confirmPassword"
                 placeholder="********"
-                minLength={4}
+                minLength={8}
                 required
               />
             </div>
           ) : (
-            <a href="#" className="forgot-password">
-              Forgot password?
-            </a>
+            <p className="forgot-password">
+              Forgot password? Email recovery is unavailable. You must be signed in to change it.
+            </p>
           )}
 
           {formError && <p className="login-error" role="alert">{formError}</p>}
           {!isRegistering && registrationNotice && (
-            <p className="login-demo-hint" role="status">{registrationNotice}</p>
+            <p className="login-notice" role="status">{registrationNotice}</p>
           )}
 
           <button type="submit" className="login-button" disabled={isSubmitting}>

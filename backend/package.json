@@ -9,7 +9,8 @@
     "deploy": "npm run build && serverless deploy",
     "package": "npm run build && serverless package",
     "test": "npm run check",
-    "seed": "node scripts/seedMenu.mts"
+    "seed": "node scripts/seedMenu.mts",
+    "seed:order": "node scripts/seedOrder.mts"
   },
   "engines": {
     "node": ">=24"
@@ -24,6 +25,7 @@
     "typescript": "^7.0.2"
   },
   "dependencies": {
+    "@aws-sdk/client-apigatewaymanagementapi": "^3.1175.0",
     "@aws-sdk/client-dynamodb": "^3.1175.0",
     "@aws-sdk/lib-dynamodb": "^3.1175.0",
     "@langchain/aws": "^1.5.3",

@@ -1,15 +1,13 @@
 
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import AdminModal from "../../components/AdminModal";
 import BottomNav from "../../components/BottomNav";
-import {
-  demoAccounts,
-  demoAdminProfile,
-  demoPersonnel,
-  type AccountRecord,
-  type AdminProfile,
-  type Personnel,
-} from "../../data/demoAccounts";
+import AccountSettingsModal from "../../components/AccountSettingsModal";
+import type {
+  AccountRecord,
+  CustomerAccount,
+  StaffAccount,
+} from "../../types/account.types";
 import {
   menuCategories,
   type MenuCategory,
@@ -21,27 +19,25 @@ import {
   deleteMenuItem as deleteMenuItemApi,
 } from "../../api/menu.api";
 import {
-  getPersonnel,
-  savePersonnel as savePersonnelToApi,
-  deletePersonnel as deletePersonnelFromApi,
-} from "../../api/personel.api";
-import {
-  getAdminAccount,
-  saveAdminAccount,
-} from "../../api/account.api";
+  deleteStaffAccount,
+  getCustomerAccounts,
+  getStaffAccounts,
+  updateManagedAccount,
+} from "../../api/accounts.api";
+import { getOwnAccount, type OwnAccount } from "../../api/auth";
+import { useMenuStore } from "../../stores/menuStore";
 import "./AdminPage.css";
 
 type AdminSection = "overview" | "menu" | "personnel" | "accounts" | "profile";
 
 type DialogState =
   | { kind: "menu"; item?: MenuItem }
-  | { kind: "personnel"; person?: Personnel }
-  | { kind: "profile" }
-  | { kind: "password"; account: AccountRecord }
+  | { kind: "account"; account: AccountRecord }
   | null;
 
 type AdminPageProps = {
   username: string;
+  token: string;
   onNavigate: (page: "landing" | "menu" | "cart" | "login" | "admin" | "staff" | "customer") => void;
   onLogout: () => void;
 };
@@ -54,33 +50,34 @@ const sections: { id: AdminSection; label: string }[] = [
   { id: "profile", label: "My account" },
 ];
 
-function AdminPage({ username, onNavigate, onLogout }: AdminPageProps) {
-  const adminName = username.trim() || demoAdminProfile.name;
+function AdminPage({ username, token, onNavigate, onLogout }: AdminPageProps) {
+  const fetchMenu = useMenuStore((state) => state.fetchMenu);
   const [section, setSection] = useState<AdminSection>("overview");
   const [items, setItems] = useState<MenuItem[]>([]);
   const [menuLoading, setMenuLoading] = useState(true);
   const [menuError, setMenuError] = useState("");
-
-  const [personnel, setPersonnel] = useState<Personnel[]>(demoPersonnel);
-  const [accounts, setAccounts] = useState<AccountRecord[]>(() =>
-    demoAccounts.map((account) =>
-      account.id === demoAdminProfile.id ? { ...account, name: adminName } : account,
-    ),
-  );
-  const [profile, setProfile] = useState<AdminProfile>(() => ({
-    ...demoAdminProfile,
-    name: adminName,
-  }));
+  const [staffAccounts, setStaffAccounts] = useState<StaffAccount[]>([]);
+  const [staffAccountsLoading, setStaffAccountsLoading] = useState(true);
+  const [staffAccountsError, setStaffAccountsError] = useState("");
+  const [customerAccounts, setCustomerAccounts] = useState<CustomerAccount[]>([]);
+  const [customerAccountsLoading, setCustomerAccountsLoading] = useState(true);
+  const [customerAccountsError, setCustomerAccountsError] = useState("");
+  const [accountLoading, setAccountLoading] = useState(true);
+  const [accountError, setAccountError] = useState("");
+  const [ownAccount, setOwnAccount] = useState<OwnAccount | null>(null);
+  const handleAccountEmailChanged = useCallback((email: string) => {
+    setOwnAccount((current) => current ? { ...current, email } : current);
+  }, []);
   const [dialog, setDialog] = useState<DialogState>(null);
   const [notice, setNotice] = useState("");
-  const [passwordError, setPasswordError] = useState("");
+  const [showAccountSettings, setShowAccountSettings] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
 
     async function loadMenu() {
       try {
-        const menuItems = await getMenuItems();
+        const menuItems = await getMenuItems(token);
 
         if (!cancelled) {
           setItems(menuItems);
@@ -104,68 +101,86 @@ function AdminPage({ username, onNavigate, onLogout }: AdminPageProps) {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [token]);
 
   useEffect(() => {
     let cancelled = false;
 
-    async function loadPersonnel() {
+    async function loadStaffAccounts() {
       try {
-        const people = await getPersonnel();
-
+        const users = await getStaffAccounts(token);
         if (!cancelled) {
-          const personnelToShow = people.length > 0 ? people : demoPersonnel;
-
-          setPersonnel(personnelToShow);
-
-          setAccounts((current) => [
-            ...current.filter((account) => account.role !== "Personnel"),
-            ...personnelToShow.map((person) => ({
-              id: person.id,
-              name: person.name,
-              email: person.email,
-              role: "Personnel" as const,
-              status: person.status,
-            })),
-          ]);
+          setStaffAccounts(users);
+          setStaffAccountsError("");
         }
       } catch (error) {
-        console.error("Could not load personnel:", error);
+        console.error("Could not load staff accounts:", error);
+        if (!cancelled) {
+          setStaffAccountsError("Could not load staff accounts from the backend.");
+        }
+      } finally {
+        if (!cancelled) {
+          setStaffAccountsLoading(false);
+        }
       }
     }
 
-    loadPersonnel();
+    loadStaffAccounts();
 
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [token]);
 
-  // Load the admin profile from AWS.
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadCustomerAccounts() {
+      try {
+        const users = await getCustomerAccounts(token);
+        if (!cancelled) {
+          setCustomerAccounts(users);
+          setCustomerAccountsError("");
+        }
+      } catch (error) {
+        console.error("Could not load customer accounts:", error);
+        if (!cancelled) {
+          setCustomerAccountsError("Could not load customer accounts from the backend.");
+        }
+      } finally {
+        if (!cancelled) {
+          setCustomerAccountsLoading(false);
+        }
+      }
+    }
+
+    loadCustomerAccounts();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [token]);
+
   useEffect(() => {
     let cancelled = false;
 
     async function loadProfile() {
       try {
-        const savedProfile = await getAdminAccount(demoAdminProfile.id);
+        const account = await getOwnAccount(token);
 
-        if (savedProfile && !cancelled) {
-          setProfile(savedProfile);
-
-          setAccounts((current) =>
-            current.map((account) =>
-              account.id === savedProfile.id
-                ? {
-                    ...account,
-                    name: savedProfile.name,
-                    email: savedProfile.email,
-                  }
-                : account,
-            ),
-          );
+        if (!cancelled) {
+          setOwnAccount(account);
+          setAccountError("");
         }
       } catch (error) {
         console.error("Could not load admin account:", error);
+        if (!cancelled) {
+          setAccountError("Could not load your account from the backend.");
+        }
+      } finally {
+        if (!cancelled) {
+          setAccountLoading(false);
+        }
       }
     }
 
@@ -174,12 +189,36 @@ function AdminPage({ username, onNavigate, onLogout }: AdminPageProps) {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [token]);
 
-  const activePersonnel = useMemo(
-    () => personnel.filter((person) => person.status === "Active").length,
-    [personnel],
-  );
+  const accounts: AccountRecord[] = [
+    ...(ownAccount
+      ? [{
+          id: ownAccount.username,
+          name: ownAccount.username,
+          email: ownAccount.email,
+          role: "Admin" as const,
+          status: "Active" as const,
+        }]
+      : []),
+    ...staffAccounts.map((account) => ({
+      id: account.username,
+      name: account.username,
+      email: account.email,
+      role: "Staff" as const,
+      status: "Active" as const,
+    })),
+    ...customerAccounts.map((account) => ({
+      id: account.username,
+      name: account.username,
+      email: account.email,
+      role: "Customer" as const,
+      status: "Active" as const,
+    })),
+  ];
+  const adminDisplayName = ownAccount?.username ?? username;
+  const accountsLoading =
+    accountLoading || staffAccountsLoading || customerAccountsLoading;
 
   function showNotice(message: string) {
     setNotice(message);
@@ -203,7 +242,8 @@ function AdminPage({ username, onNavigate, onLogout }: AdminPageProps) {
     };
 
     try {
-      await saveMenuItemApi(saved);
+      await saveMenuItemApi(saved, token);
+      await fetchMenu();
 
       setItems((current) =>
         dialog.item
@@ -219,86 +259,77 @@ function AdminPage({ username, onNavigate, onLogout }: AdminPageProps) {
     }
   }
 
-  async function savePersonnel(event: FormEvent<HTMLFormElement>) {
+  async function saveManagedAccount(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (dialog?.kind !== "personnel") return;
+    if (dialog?.kind !== "account") return;
 
-    const currentDialog = dialog;
     const form = new FormData(event.currentTarget);
+    const email = String(form.get("email")).trim().toLowerCase();
+    const newPassword = String(form.get("newPassword"));
+    const confirmPassword = String(form.get("confirmPassword"));
 
-    const saved: Personnel = {
-      id: currentDialog.person?.id ?? `staff-${crypto.randomUUID()}`,
-      name: String(form.get("name")).trim(),
-      email: String(form.get("email")).trim(),
-      position: String(form.get("position")).trim(),
-      phone: String(form.get("phone")).trim(),
-      status: String(form.get("status")) as Personnel["status"],
-    };
+    if (
+      (newPassword || confirmPassword) &&
+      newPassword !== confirmPassword
+    ) {
+      showNotice("The new passwords do not match.");
+      return;
+    }
+    if (
+      newPassword &&
+      (newPassword.length < 8 || new TextEncoder().encode(newPassword).length > 72)
+    ) {
+      showNotice("New password must be between 8 and 72 bytes.");
+      return;
+    }
+    if (email === dialog.account.email.trim().toLowerCase() && !newPassword) {
+      showNotice("There are no account changes to save.");
+      return;
+    }
 
     try {
-      await savePersonnelToApi(saved);
-
-      setPersonnel((current) =>
-        currentDialog.person
-          ? current.map((person) => (person.id === saved.id ? saved : person))
-          : [...current, saved],
+      await updateManagedAccount(
+        dialog.account.id,
+        email,
+        newPassword || undefined,
+        token,
       );
-
-      setAccounts((current) => {
-        const account = {
-          id: saved.id,
-          name: saved.name,
-          email: saved.email,
-          role: "Personnel" as const,
-          status: saved.status,
-        };
-
-        return currentDialog.person
-          ? current.map((record) => (record.id === saved.id ? account : record))
-          : [...current, account];
-      });
+      if (dialog.account.role === "Staff") {
+        setStaffAccounts((current) =>
+          current.map((account) =>
+            account.username === dialog.account.id ? { ...account, email } : account,
+          ),
+        );
+      } else if (dialog.account.role === "Customer") {
+        setCustomerAccounts((current) =>
+          current.map((account) =>
+            account.username === dialog.account.id ? { ...account, email } : account,
+          ),
+        );
+      }
 
       setDialog(null);
-      showNotice(
-        currentDialog.person
-          ? "Personnel details updated."
-          : "Personnel member added.",
-      );
+      showNotice(`${dialog.account.role} account updated.`);
     } catch (error) {
-      console.error("Could not save personnel:", error);
-      showNotice("Could not save personnel. Please try again.");
+      console.error("Could not update account:", error);
+      showNotice(
+        error instanceof Error ? error.message : "Could not update account.",
+      );
     }
   }
 
-  async function saveProfile(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-
-    const form = new FormData(event.currentTarget);
-
-    const updated: AdminProfile = {
-      ...profile,
-      name: String(form.get("name")).trim(),
-      email: String(form.get("email")).trim(),
-    };
+  async function removeStaffAccount(account: StaffAccount) {
+    if (!window.confirm(`Remove staff account "${account.username}"? This cannot be undone.`)) return;
 
     try {
-      await saveAdminAccount(updated);
-
-      setProfile(updated);
-
-      setAccounts((current) =>
-        current.map((account) =>
-          account.id === updated.id
-            ? { ...account, name: updated.name, email: updated.email }
-            : account,
-        ),
+      await deleteStaffAccount(account.username, token);
+      setStaffAccounts((current) =>
+        current.filter((entry) => entry.username !== account.username),
       );
-
-      setDialog(null);
-      showNotice("Your account details were saved successfully.");
+      showNotice("Staff account removed.");
     } catch (error) {
-      console.error("Could not save admin account:", error);
-      showNotice("Could not save your account details. Please try again.");
+      console.error("Could not remove staff account:", error);
+      showNotice("Could not remove staff account. Please try again.");
     }
   }
 
@@ -306,7 +337,8 @@ function AdminPage({ username, onNavigate, onLogout }: AdminPageProps) {
     if (!window.confirm(`Remove "${item.name}" from the menu?`)) return;
 
     try {
-      await deleteMenuItemApi(item.id);
+      await deleteMenuItemApi(item.id, token);
+      await fetchMenu();
 
       setItems((current) => current.filter((entry) => entry.id !== item.id));
       showNotice("Menu item removed.");
@@ -314,46 +346,6 @@ function AdminPage({ username, onNavigate, onLogout }: AdminPageProps) {
       console.error("Could not delete menu item:", error);
       showNotice("Could not delete menu item. Please try again.");
     }
-  }
-
-  async function removePersonnel(person: Personnel) {
-    if (!window.confirm(`Remove ${person.name} from personnel? Their account will also be removed.`)) {
-      return;
-    }
-
-    try {
-      await deletePersonnelFromApi(person.id);
-
-      setPersonnel((current) =>
-        current.filter((entry) => entry.id !== person.id),
-      );
-
-      setAccounts((current) =>
-        current.filter((account) => account.id !== person.id),
-      );
-
-      showNotice("Personnel member and account removed.");
-    } catch (error) {
-      console.error("Could not delete personnel:", error);
-      showNotice("Could not remove personnel. Please try again.");
-    }
-  }
-
-  function resetPassword(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-
-    const form = new FormData(event.currentTarget);
-    const password = String(form.get("password"));
-    const confirmPassword = String(form.get("confirmPassword"));
-
-    if (password !== confirmPassword) {
-      setPasswordError("Passwords do not match.");
-      return;
-    }
-
-    setPasswordError("");
-    setDialog(null);
-    showNotice("Password update simulated. Connect this action to your identity provider before production.");
   }
 
   const heading = sections.find((item) => item.id === section)?.label ?? "Overview";
@@ -367,8 +359,8 @@ function AdminPage({ username, onNavigate, onLogout }: AdminPageProps) {
         </div>
 
         <div className="admin-header__user">
-          <span className="admin-avatar" aria-hidden="true">{profile.name.charAt(0).toUpperCase()}</span>
-          <span className="admin-header__name">{profile.name}</span>
+          <span className="admin-avatar" aria-hidden="true">{adminDisplayName.charAt(0).toUpperCase()}</span>
+          <span className="admin-header__name">{adminDisplayName}</span>
           <button
             className="admin-button admin-button--quiet admin-header__logout"
             onClick={onLogout}
@@ -409,9 +401,7 @@ function AdminPage({ username, onNavigate, onLogout }: AdminPageProps) {
           ))}
 
           <div className="admin-sidebar__note">
-            <span className="admin-status-dot" />
-            AWS connected
-            <small>Menu, personnel and admin profile changes are saved to the database.</small>
+            <small>Admin records are loaded from the configured backend.</small>
           </div>
         </aside>
 
@@ -432,15 +422,6 @@ function AdminPage({ username, onNavigate, onLogout }: AdminPageProps) {
               </button>
             )}
 
-            {section === "personnel" && (
-              <button
-                className="admin-button admin-button--primary"
-                onClick={() => setDialog({ kind: "personnel" })}
-                type="button"
-              >
-                + Add personnel
-              </button>
-            )}
           </div>
 
           {notice && <p className="admin-notice" role="status">{notice}</p>}
@@ -448,7 +429,7 @@ function AdminPage({ username, onNavigate, onLogout }: AdminPageProps) {
           {section === "overview" && (
             <div className="admin-overview">
               <p className="admin-welcome">
-                Welcome back, {profile.name.split(" ")[0]}. Here’s what’s happening at the cantina.
+                Welcome back, {adminDisplayName.split(" ")[0]}. Here’s what’s happening at the cantina.
               </p>
 
               <div className="admin-stat-grid">
@@ -459,15 +440,15 @@ function AdminPage({ username, onNavigate, onLogout }: AdminPageProps) {
                 </article>
 
                 <article className="admin-stat-card">
-                  <span>Personnel</span>
-                  <strong>{personnel.length}</strong>
-                  <small>{activePersonnel} active</small>
+                  <span>Staff accounts</span>
+                  <strong>{staffAccountsLoading ? "…" : staffAccounts.length}</strong>
+                  <small>Accounts with the staff role</small>
                 </article>
 
                 <article className="admin-stat-card">
-                  <span>Accounts</span>
-                  <strong>{accounts.length}</strong>
-                  <small>Customers and team</small>
+                  <span>Customer accounts</span>
+                  <strong>{customerAccountsLoading ? "…" : customerAccounts.length}</strong>
+                  <small>Accounts with the customer role</small>
                 </article>
               </div>
 
@@ -488,7 +469,7 @@ function AdminPage({ username, onNavigate, onLogout }: AdminPageProps) {
               </div>
 
               <p className="admin-data-note">
-                Menu, personnel and admin profile data are loaded from your AWS database. Customer account data is demo data.
+                Dashboard account data is loaded from AWS. Customer and staff totals include login accounts by role.
               </p>
             </div>
           )}
@@ -541,55 +522,56 @@ function AdminPage({ username, onNavigate, onLogout }: AdminPageProps) {
           )}
 
           {section === "personnel" && (
-            <div className="admin-list">
-              {personnel.map((person) => (
-                <article className="admin-row" key={person.id}>
-                  <span className="admin-avatar admin-avatar--small" aria-hidden="true">
-                    {person.name.charAt(0)}
-                  </span>
+            <>
+              <p className="admin-section-intro">
+                Staff logins are listed from AWS DynamoDB. Manage roles on each USER profile in AWS; staff can update their own email and password in Account settings.
+              </p>
 
-                  <div className="admin-row__main">
-                    <strong>{person.name}</strong>
-                    <span>{person.position} · {person.email} · {person.phone}</span>
-                  </div>
+              <div className="admin-list">
+                {staffAccountsLoading && <p className="admin-empty">Loading staff accounts...</p>}
+                {staffAccountsError && <p className="admin-form-error" role="alert">{staffAccountsError}</p>}
+                {!staffAccountsLoading && !staffAccountsError && staffAccounts.map((staffAccount) => (
+                  <article className="admin-row" key={staffAccount.username}>
+                    <span className="admin-avatar admin-avatar--small" aria-hidden="true">
+                      {staffAccount.username.charAt(0).toUpperCase()}
+                    </span>
 
-                  <span className={`admin-pill ${person.status === "Active" ? "admin-pill--active" : ""}`}>
-                    {person.status}
-                  </span>
+                    <div className="admin-row__main">
+                      <strong>{staffAccount.username}</strong>
+                      <span>{staffAccount.email}</span>
+                    </div>
 
-                  <div className="admin-row__actions">
-                    <button
-                      className="admin-button admin-button--quiet"
-                      onClick={() => setDialog({ kind: "personnel", person })}
-                      type="button"
-                    >
-                      Edit
-                    </button>
+                    <div className="admin-row__actions">
+                      <span className="admin-pill">Staff</span>
+                      <button
+                        className="admin-button admin-button--danger"
+                        onClick={() => removeStaffAccount(staffAccount)}
+                        type="button"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  </article>
+                ))}
 
-                    <button
-                      className="admin-button admin-button--danger"
-                      onClick={() => removePersonnel(person)}
-                      type="button"
-                    >
-                      Remove
-                    </button>
-                  </div>
-                </article>
-              ))}
-
-              {personnel.length === 0 && (
-                <p className="admin-empty">No personnel yet. Add your first team member.</p>
-              )}
-            </div>
+                {!staffAccountsLoading && !staffAccountsError && staffAccounts.length === 0 && (
+                  <p className="admin-empty">No user accounts currently have the staff role.</p>
+                )}
+              </div>
+            </>
           )}
 
           {section === "accounts" && (
             <>
               <p className="admin-section-intro">
-                View customer and team accounts, or send a password update for an account.
+                Admin, staff, and customer login accounts loaded from AWS.
               </p>
 
               <div className="admin-list">
+                {accountsLoading && <p className="admin-empty">Loading accounts...</p>}
+                {accountError && <p className="admin-form-error" role="alert">{accountError}</p>}
+                {staffAccountsError && <p className="admin-form-error" role="alert">{staffAccountsError}</p>}
+                {customerAccountsError && <p className="admin-form-error" role="alert">{customerAccountsError}</p>}
                 {accounts.map((account) => (
                   <article className="admin-row" key={account.id}>
                     <span className="admin-avatar admin-avatar--small" aria-hidden="true">
@@ -601,66 +583,64 @@ function AdminPage({ username, onNavigate, onLogout }: AdminPageProps) {
                       <span>{account.email}</span>
                     </div>
 
-                    <span className="admin-pill">{account.role}</span>
+                    <div className="admin-row__actions">
+                      <span className="admin-pill">{account.role}</span>
+                      {account.role !== "Admin" && (
+                        <button
+                          className="admin-button admin-button--quiet"
+                          onClick={() => setDialog({ kind: "account", account })}
+                          type="button"
+                        >
+                          Edit
+                        </button>
+                      )}
+                    </div>
 
-                    <button
-                      className="admin-button admin-button--outline"
-                      onClick={() => {
-                        setPasswordError("");
-                        setDialog({ kind: "password", account });
-                      }}
-                      type="button"
-                    >
-                      Edit password
-                    </button>
                   </article>
                 ))}
+                {!accountsLoading &&
+                  !accountError &&
+                  !staffAccountsError &&
+                  !customerAccountsError &&
+                  accounts.length === 0 && (
+                  <p className="admin-empty">No account records were returned by the backend.</p>
+                )}
               </div>
 
               <p className="admin-security-note">
-                Password changes must be handled by your authentication provider in production.
-                Passwords are never displayed or stored in this demo.
+                Users can update their own email and password in Account settings. Admins can edit staff and customer accounts here.
               </p>
             </>
           )}
 
           {section === "profile" && (
-            <div className="admin-profile-card">
-              <span className="admin-avatar admin-avatar--large" aria-hidden="true">
-                {profile.name.charAt(0).toUpperCase()}
-              </span>
+            <>
+              {accountLoading && <p className="admin-empty">Loading account...</p>}
+              {accountError && <p className="admin-form-error" role="alert">{accountError}</p>}
+              {ownAccount && (
+                <div className="admin-profile-card">
+                  <span className="admin-avatar admin-avatar--large" aria-hidden="true">
+                    {ownAccount.username.charAt(0).toUpperCase()}
+                  </span>
 
-              <div className="admin-profile-card__details">
-                <p className="admin-eyebrow">ADMIN ACCOUNT</p>
-                <h3>{profile.name}</h3>
-                <p>{profile.email}</p>
-                <span className="admin-pill admin-pill--active">Administrator</span>
-              </div>
-              <div className="admin-profile-card__actions">
-                <button
-                  className="admin-button admin-button--outline"
-                  onClick={() => setDialog({ kind: "profile" })}
-                  type="button"
-                >
-                  Edit account
-                </button>
-
-                <button
-                  className="admin-button admin-button--quiet"
-                  onClick={() => {
-                    setPasswordError("");
-                    const account = accounts.find((account) => account.id === profile.id) ?? accounts[0];
-
-                    if (account) {
-                      setDialog({ kind: "password", account });
-                    }
-                  }}
-                  type="button"
-                >
-                  Change password
-                </button>
-              </div>
-            </div>
+                  <div className="admin-profile-card__details">
+                    <p className="admin-eyebrow">ADMIN ACCOUNT</p>
+                    <h3>{ownAccount.username}</h3>
+                    <p>{ownAccount.email}</p>
+                    <span className="admin-pill admin-pill--active">Administrator</span>
+                  </div>
+                  <div className="admin-profile-card__actions">
+                    <button
+                      className="admin-button admin-button--quiet"
+                      onClick={() => setShowAccountSettings(true)}
+                      type="button"
+                    >
+                      Account settings
+                    </button>
+                  </div>
+                </div>
+              )}
+            </>
           )}
         </section>
       </div>
@@ -696,8 +676,8 @@ function AdminPage({ username, onNavigate, onLogout }: AdminPageProps) {
               <input
                 name="price"
                 type="number"
-                min="0"
-                step="1"
+                min="0.01"
+                step="0.01"
                 defaultValue={dialog.item?.price ?? ""}
                 required
               />
@@ -722,98 +702,41 @@ function AdminPage({ username, onNavigate, onLogout }: AdminPageProps) {
         </AdminModal>
       )}
 
-      {dialog?.kind === "personnel" && (
+      {dialog?.kind === "account" && (
         <AdminModal
-          title={dialog.person ? "Edit personnel" : "Add personnel"}
+          title={`Edit ${dialog.account.role.toLowerCase()} account`}
           onClose={() => setDialog(null)}
-          onSubmit={savePersonnel}
-          submitLabel={dialog.person ? "Save changes" : "Add personnel"}
+          onSubmit={saveManagedAccount}
+          submitLabel="Save changes"
         >
-          <label className="admin-field">
-            Full name
-            <input name="name" defaultValue={dialog.person?.name ?? ""} required maxLength={80} />
-          </label>
+          <div className="admin-profile-card__details">
+            <p className="admin-eyebrow">{dialog.account.name}</p>
+            <span className="admin-pill">{dialog.account.role}</span>
+          </div>
+
+          <p className="admin-security-note">
+            Username and role are not changed here. Roles are managed in AWS.
+          </p>
 
           <label className="admin-field">
             Email
             <input
               name="email"
               type="email"
-              defaultValue={dialog.person?.email ?? ""}
+              defaultValue={dialog.account.email}
               required
               maxLength={120}
             />
           </label>
 
-          <div className="admin-form-grid">
-            <label className="admin-field">
-              Position
-              <input
-                name="position"
-                defaultValue={dialog.person?.position ?? ""}
-                required
-                maxLength={60}
-              />
-            </label>
-
-            <label className="admin-field">
-              Phone
-              <input name="phone" type="tel" defaultValue={dialog.person?.phone ?? ""} maxLength={30} />
-            </label>
-          </div>
-
           <label className="admin-field">
-            Status
-            <select name="status" defaultValue={dialog.person?.status ?? "Active"}>
-              <option>Active</option>
-              <option>Inactive</option>
-            </select>
-          </label>
-        </AdminModal>
-      )}
-
-      {dialog?.kind === "profile" && (
-        <AdminModal
-          title="Edit admin account"
-          onClose={() => setDialog(null)}
-          onSubmit={saveProfile}
-          submitLabel="Save changes"
-        >
-          <label className="admin-field">
-            Full name
-            <input name="name" defaultValue={profile.name} required maxLength={80} />
-          </label>
-
-          <label className="admin-field">
-            Email
-            <input name="email" type="email" defaultValue={profile.email} required maxLength={120} />
-          </label>
-
-          <p className="admin-security-note">
-            Update your password separately from the account list or change password action.
-          </p>
-        </AdminModal>
-      )}
-
-      {dialog?.kind === "password" && (
-        <AdminModal
-          title={`Update password · ${dialog.account.name}`}
-          onClose={() => setDialog(null)}
-          onSubmit={resetPassword}
-          submitLabel="Update password"
-        >
-          <p className="admin-security-note">
-            Set a new password for <strong>{dialog.account.email}</strong>. Use at least 8 characters.
-          </p>
-
-          <label className="admin-field">
-            New password
+            New password (leave blank to keep current)
             <input
-              name="password"
+              name="newPassword"
               type="password"
-              minLength={8}
-              required
               autoComplete="new-password"
+              minLength={8}
+              maxLength={72}
             />
           </label>
 
@@ -822,14 +745,21 @@ function AdminPage({ username, onNavigate, onLogout }: AdminPageProps) {
             <input
               name="confirmPassword"
               type="password"
-              minLength={8}
-              required
               autoComplete="new-password"
+              minLength={8}
+              maxLength={72}
             />
           </label>
-
-          {passwordError && <p className="admin-form-error" role="alert">{passwordError}</p>}
         </AdminModal>
+      )}
+
+      {showAccountSettings && (
+        <AccountSettingsModal
+          token={token}
+          initialEmail={ownAccount?.email}
+          onClose={() => setShowAccountSettings(false)}
+          onEmailChanged={handleAccountEmailChanged}
+        />
       )}
     </main>
   );
