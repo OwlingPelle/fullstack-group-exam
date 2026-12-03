@@ -1,12 +1,14 @@
 import { useEffect, useState, type FormEvent } from "react";
 import AdminModal from "./AdminModal";
-import { getOwnAccount, updateOwnAccount } from "../api/auth";
+import { deleteOwnAccount, getOwnAccount, updateOwnAccount } from "../api/auth";
 
 type AccountSettingsModalProps = {
   token: string;
   initialEmail?: string;
   onClose: () => void;
   onEmailChanged?: (email: string) => void;
+  allowDelete?: boolean;
+  onAccountDeleted?: () => void;
 };
 
 function AccountSettingsModal({
@@ -14,6 +16,8 @@ function AccountSettingsModal({
   initialEmail,
   onClose,
   onEmailChanged,
+  allowDelete = false,
+  onAccountDeleted,
 }: AccountSettingsModalProps) {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -104,6 +108,35 @@ function AccountSettingsModal({
     }
   }
 
+  async function handleDelete(form: HTMLFormElement | null) {
+    const currentPassword = String(
+      new FormData(form ?? undefined).get("currentPassword") ?? "",
+    );
+
+    setError("");
+    setSuccess("");
+    if (!currentPassword) {
+      setError("Enter your current password to delete your account.");
+      return;
+    }
+    if (!window.confirm("Delete your account permanently? This cannot be undone.")) {
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      await deleteOwnAccount(token, currentPassword);
+      onAccountDeleted?.();
+    } catch (requestError) {
+      setError(
+        requestError instanceof Error
+          ? requestError.message
+          : "Could not delete account.",
+      );
+      setIsSubmitting(false);
+    }
+  }
+
   return (
     <AdminModal
       title="Account settings"
@@ -111,6 +144,19 @@ function AccountSettingsModal({
       onSubmit={submit}
       submitLabel={isSubmitting ? "Saving..." : "Save changes"}
       submitDisabled={isLoading || isSubmitting}
+      extraActions={
+        allowDelete ? (
+          <button
+            className="admin-button admin-button--danger"
+            disabled={isLoading || isSubmitting}
+            onClick={(event) => handleDelete(event.currentTarget.form)}
+            style={{ marginRight: "auto" }}
+            type="button"
+          >
+            Delete account
+          </button>
+        ) : null
+      }
     >
       <label className="admin-field">
         Email

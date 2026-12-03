@@ -196,6 +196,8 @@ function CustomerPage({
           initialEmail={email}
           onClose={() => setShowAccountSettings(false)}
           onEmailChanged={onEmailChanged}
+          allowDelete
+          onAccountDeleted={onLogout}
         />
       )}
     </main>

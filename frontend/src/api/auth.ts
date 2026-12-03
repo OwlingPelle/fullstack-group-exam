@@ -43,7 +43,7 @@ function getApiUrl(): string {
 }
 
 async function accountRequest(
-  method: "GET" | "PATCH",
+  method: "GET" | "PATCH" | "DELETE",
   token: string,
   payload?: unknown,
 ): Promise<unknown> {
@@ -87,6 +87,13 @@ export async function getOwnAccount(token: string): Promise<OwnAccount> {
     email: data.email,
     role: normalizeRole(data.role),
   };
+}
+
+export async function deleteOwnAccount(
+  token: string,
+  currentPassword: string,
+): Promise<void> {
+  await accountRequest("DELETE", token, { currentPassword });
 }
 
 export async function updateOwnAccount(

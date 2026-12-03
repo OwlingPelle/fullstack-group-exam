@@ -19,6 +19,7 @@ import {
   deleteMenuItem as deleteMenuItemApi,
 } from "../../api/menu.api";
 import {
+  deleteStaffAccount,
   getCustomerAccounts,
   getStaffAccounts,
   updateManagedAccount,
@@ -317,6 +318,21 @@ function AdminPage({ username, token, onNavigate, onLogout }: AdminPageProps) {
     }
   }
 
+  async function removeStaffAccount(account: StaffAccount) {
+    if (!window.confirm(`Remove staff account "${account.username}"? This cannot be undone.`)) return;
+
+    try {
+      await deleteStaffAccount(account.username, token);
+      setStaffAccounts((current) =>
+        current.filter((entry) => entry.username !== account.username),
+      );
+      showNotice("Staff account removed.");
+    } catch (error) {
+      console.error("Could not remove staff account:", error);
+      showNotice("Could not remove staff account. Please try again.");
+    }
+  }
+
   async function removeMenuItem(item: MenuItem) {
     if (!window.confirm(`Remove "${item.name}" from the menu?`)) return;
 
@@ -525,7 +541,16 @@ function AdminPage({ username, token, onNavigate, onLogout }: AdminPageProps) {
                       <span>{staffAccount.email}</span>
                     </div>
 
-                    <span className="admin-pill">Staff</span>
+                    <div className="admin-row__actions">
+                      <span className="admin-pill">Staff</span>
+                      <button
+                        className="admin-button admin-button--danger"
+                        onClick={() => removeStaffAccount(staffAccount)}
+                        type="button"
+                      >
+                        Remove
+                      </button>
+                    </div>
                   </article>
                 ))}
 

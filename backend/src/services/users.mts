@@ -4,6 +4,7 @@ import {
     PutCommand,
     QueryCommand,
     ScanCommand,
+    DeleteCommand,
     TransactWriteCommand,
     type ScanCommandInput,
     type TransactWriteCommandInput,
@@ -312,4 +313,54 @@ export const updateAccountAsAdmin = async (
     }
 
     await updateUserSettings(username, email, password, user.role);
+};
+
+export const deleteStaffAccount = async (username: string): Promise<void> => {
+    const user = await getUser(username);
+    if (!user) {
+        throw createError(404, 'Account not found');
+    }
+    if (user.role !== 'staff') {
+        throw createError(403, 'Only staff accounts can be removed here');
+    }
+
+    try {
+        await db.send(new DeleteCommand({
+            TableName: TABLE_NAME,
+            Key: { PK: `USER:${username}`, SK: 'PROFILE' },
+            ConditionExpression: '#role = :staff',
+            ExpressionAttributeNames: { '#role': 'role' },
+            ExpressionAttributeValues: { ':staff': 'staff' },
+        }));
+    } catch (error) {
+        if (error instanceof Error && error.name === 'ConditionalCheckFailedException') {
+            throw createError(409, 'Account role changed. Refresh and try again');
+        }
+        throw error;
+    }
+};
+
+export const deleteOwnAccount = async (username: string): Promise<void> => {
+    const user = await getUser(username);
+    if (!user) {
+        throw createError(404, 'Account not found');
+    }
+    if (user.role !== 'customer' && user.role !== 'staff') {
+        throw createError(403, 'This account type cannot be deleted here');
+    }
+
+    try {
+        await db.send(new DeleteCommand({
+            TableName: TABLE_NAME,
+            Key: { PK: `USER:${username}`, SK: 'PROFILE' },
+            ConditionExpression: '#role = :role',
+            ExpressionAttributeNames: { '#role': 'role' },
+            ExpressionAttributeValues: { ':role': user.role },
+        }));
+    } catch (error) {
+        if (error instanceof Error && error.name === 'ConditionalCheckFailedException') {
+            throw createError(409, 'Account role changed. Refresh and try again');
+        }
+        throw error;
+    }
 };

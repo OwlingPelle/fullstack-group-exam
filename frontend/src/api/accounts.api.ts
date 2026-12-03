@@ -83,3 +83,20 @@ export async function updateManagedAccount(
     throw new Error(message);
   }
 }
+
+export async function deleteStaffAccount(
+  username: string,
+  token: string,
+): Promise<void> {
+  const response = await fetch(
+    `${API_URL}/staff-accounts/${encodeURIComponent(username)}`,
+    {
+      method: "DELETE",
+      headers: authorizationHeaders(token),
+    },
+  );
+
+  if (!response.ok) {
+    throw new Error("Could not remove staff account");
+  }
+}
