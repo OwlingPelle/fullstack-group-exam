@@ -14,13 +14,14 @@ type RegisterEvent = {
 };
 
 export const handler = middy<RegisterEvent, HttpResponse>(async (event: RegisterEvent) => {
+    const email = event.body.email.trim().toLowerCase();
     const userAlreadyExist = await getUserForRegister(event.body.username)
     if(userAlreadyExist){
         return sendResponse(409, {
             message : 'Username or email already exist please choose another username'
         })
     }
-    const emailAlreadyExist = await getEmailForRegister(event.body.email)
+    const emailAlreadyExist = await getEmailForRegister(email)
     if(emailAlreadyExist){
         return sendResponse(409, {
             message : 'Email already in use please choose another email'
@@ -29,7 +30,7 @@ export const handler = middy<RegisterEvent, HttpResponse>(async (event: Register
     const user = {
         username : event.body.username,
         password : await hashPassword(event.body.password),
-        email : event.body.email,
+        email,
         createAt: new Date().toISOString()
     }
     await addUser(user)

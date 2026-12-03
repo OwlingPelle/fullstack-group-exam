@@ -6,6 +6,8 @@ interface AdminModalProps {
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
   children: ReactNode;
   submitLabel: string;
+  submitDisabled?: boolean;
+  extraActions?: ReactNode;
 }
 
 function AdminModal({
@@ -14,6 +16,8 @@ function AdminModal({
   onSubmit,
   children,
   submitLabel,
+  submitDisabled = false,
+  extraActions,
 }: AdminModalProps) {
   return (
     <div
@@ -42,10 +46,11 @@ function AdminModal({
         <form onSubmit={onSubmit}>
           <div className="admin-modal__body">{children}</div>
           <div className="admin-modal__actions">
+            {extraActions}
             <button className="admin-button admin-button--quiet" onClick={onClose} type="button">
               Cancel
             </button>
-            <button className="admin-button admin-button--primary" type="submit">
+            <button className="admin-button admin-button--primary" disabled={submitDisabled} type="submit">
               {submitLabel}
             </button>
           </div>

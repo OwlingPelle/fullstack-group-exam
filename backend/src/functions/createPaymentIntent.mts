@@ -102,13 +102,17 @@ export const handler = async (event: PaymentEvent) => {
     }
 
     const menuItems = dbResult.Responses?.[TABLE_NAME] ?? [];
+    const missingItem = uniqueItems.find(
+      (cartItem) => !menuItems.some((menuItem) => menuItem.itemId === cartItem.id),
+    );
+    if (missingItem) {
+      return errorResponse(400, `Menu item "${missingItem.id}" is no longer available`);
+    }
 
     const purchasedProducts = uniqueItems.map((cartItem) => {
       const menuItem = menuItems.find((item) => item.itemId === cartItem.id);
 
-      if (!menuItem) {
-        throw new Error(`Menu item "${cartItem.id}" not found`);
-      }
+      if (!menuItem) throw new Error("Menu item lookup became inconsistent");
 
       if (
         typeof menuItem.price !== "number" ||

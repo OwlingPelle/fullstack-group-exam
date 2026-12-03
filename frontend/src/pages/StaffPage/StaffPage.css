@@ -61,14 +61,19 @@
   border-color: rgba(242, 179, 61, 0.4);
 }
 
-.staff-status--kitchen {
+.staff-status--on-the-way {
   color: #a9cce0;
   border-color: rgba(169, 204, 224, 0.4);
 }
 
-.staff-status--ready {
+.staff-status--received {
   color: #8ad2b1;
   border-color: rgba(138, 210, 177, 0.4);
+}
+
+.staff-status--pending {
+  color: var(--color-light-orange);
+  border-color: rgba(242, 179, 61, 0.4);
 }
 
 .staff-status--delivered {
