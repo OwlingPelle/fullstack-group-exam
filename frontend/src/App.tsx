@@ -17,6 +17,7 @@ import PaymentPage from "./pages/PaymentPage/PaymentPage";
 import { useMenuStore } from "./stores/menuStore";
 import { useCartStore } from "./stores/cartStore";
 import type { AccountRole, AuthSession } from "./api/auth";
+import { createOrder } from "./api/orders.api";
 
 type AppPage =
   | "landing"
@@ -101,6 +102,7 @@ function AppRoutes() {
   const [registrationNotice, setRegistrationNotice] = useState("");
   const fetchMenu = useMenuStore((state) => state.fetchMenu);
   const clearCart = useCartStore((state) => state.clear);
+  const cartItems = useCartStore((state) => state.items);
 
   useEffect(() => {
     fetchMenu();
@@ -145,7 +147,23 @@ function AppRoutes() {
     setSession(updatedSession);
   }, [session]);
 
-  function handlePaymentComplete() {
+  async function handlePaymentComplete() {
+    const orderItems = Object.entries(cartItems).map(([id, quantity]) => ({
+      id,
+      quantity,
+    }));
+
+    if (session?.role === "customer" && orderItems.length > 0) {
+      try {
+        await createOrder(session.token, orderItems);
+      } catch (error) {
+        console.error("Could not save the order:", error);
+      }
+      clearCart();
+      navigate(pagePaths.customer);
+      return;
+    }
+
     clearCart();
     navigate(pagePaths.landing);
   }
