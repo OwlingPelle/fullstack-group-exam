@@ -87,7 +87,7 @@ export function getOrderTrackingSocketUrl(token: string): string {
   if (!socketUrl) {
     throw new Error("Set VITE_WS_URL to enable live order updates.");
   }
-  const url = new URL(`${socketUrl}/tracking`);
+  const url = new URL(socketUrl);
   url.searchParams.set("token", token);
   return url.toString();
 }
