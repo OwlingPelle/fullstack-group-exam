@@ -42,11 +42,8 @@ export const useChat = (): UseChatType => {
     // studsande prickar, true medans vi väntar på svar
     const [isLoading, setIsLoading] = useState<boolean>(false);
 
-
     const [error, setError] = useState<string>("");
-
     
-
     //spara i localstorage:
     // varje gång messages ändras sparas hela chatten som json-text
     useEffect(() => {
@@ -70,7 +67,7 @@ export const useChat = (): UseChatType => {
         try {
             const answer: string = await askQuestion({
                 question,
-                history: messages,
+                history: messages.slice(1),
             });
 
             // ai:s svar som ett objekt
