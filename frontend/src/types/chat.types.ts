@@ -1,4 +1,7 @@
 
+
+// Typer för chatbot
+
 // ett meddelande i chatten
 export interface ChatMessageType {
     role: 'user' | 'assistant';
@@ -13,5 +16,5 @@ export interface ChatRequestType {
 
 //tillbaka från backend
 export interface ChatResponseType {
-    ???: string;
+    answer: string;
 }

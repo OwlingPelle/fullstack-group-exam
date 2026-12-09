@@ -1,7 +1,7 @@
 import type { SVGProps } from "react";
 
 // 'home' is included in the available icon names.
-export type IconName = "cart" | "menu" | "user" | "home" | "planet" | "lock" | "arrow-left" | "remove";
+export type IconName = "cart" | "menu" | "user" | "home" | "planet" | "lock" | "arrow-left" | "remove" | "chat" | "close";
 
 interface IconProps extends SVGProps<SVGSVGElement> {
   name: IconName;
@@ -107,6 +107,24 @@ function Icon({ name, ...props }: IconProps) {
     return (
       <svg {...sharedProps}>
         <path d="M15 5l-7 7 7 7" />
+      </svg>
+    );
+  }
+
+  // Pratbubbla – öppnar chatten
+  if (name === "chat") {
+    return (
+      <svg {...sharedProps}>
+        <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" />
+      </svg>
+    );
+  }
+
+  // Kryss – stänger chatten
+  if (name === "close") {
+    return (
+      <svg {...sharedProps}>
+        <path d="M6 6l12 12M18 6L6 18" />
       </svg>
     );
   }
