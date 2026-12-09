@@ -25,7 +25,7 @@
     "typescript": "^7.0.2"
   },
   "dependencies": {
-    "@aws-sdk/client-apigatewaymanagementapi": "^3.1175.0",
+    "@aws-sdk/client-apigatewaymanagementapi": "^3.1184.0",
     "@aws-sdk/client-dynamodb": "^3.1175.0",
     "@aws-sdk/lib-dynamodb": "^3.1175.0",
     "@langchain/aws": "^1.5.3",
