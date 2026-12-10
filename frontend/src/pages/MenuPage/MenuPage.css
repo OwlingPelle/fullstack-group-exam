@@ -256,6 +256,12 @@
   background: var(--color-light-orange);
 }
 
+/* a quick "press" when you click */
+.add-button:active {
+  transform: scale(0.92);
+  background: var(--color-red);
+}
+
 @media (min-width: 900px) {
   .menu-content {
     padding: 26px 34px 32px;

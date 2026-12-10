@@ -1,15 +1,17 @@
 
+import { useState } from 'react'
 import { useCartStore } from '../../stores/cartStore'
 import { useMenuStore } from '../../stores/menuStore';
 import './CartPage.css'
 import Icon from "../../components/Icon";
 
 interface CartPageProps {
-  onNavigate: (page: "landing" | "menu" | "cart" | "payment" | "login" | "admin" | "staff" | "customer") => void
-  isLoggedIn: boolean
+  onNavigate: (page: "landing" | "menu" | "cart" | "payment" | "login" | "register" | "admin" | "staff" | "customer") => void
+  role?: "admin" | "staff" | "customer" // undefined for guests
 }
 
-function CartPage({ onNavigate, isLoggedIn }: CartPageProps) {
+function CartPage({ onNavigate, role }: CartPageProps) {
+  const [showOrderMessage, setShowOrderMessage] = useState(false)
   const items = useCartStore((state) => state.items)
   const menuItems = useMenuStore((state) => state.menuItems) // Menyn från DynamoDB
   const addItem = useCartStore((state) => state.addItem)
@@ -58,6 +60,14 @@ function CartPage({ onNavigate, isLoggedIn }: CartPageProps) {
 
       return { items: updatedItems }
     })
+  }
+
+  const checkout = () => {
+    if (role === "customer") {
+      onNavigate("payment")
+    } else {
+      setShowOrderMessage(true)
+    }
   }
 
   return (
@@ -142,13 +152,33 @@ function CartPage({ onNavigate, isLoggedIn }: CartPageProps) {
 
         <button
           className="cart-checkout-button"
-          onClick={() => onNavigate("payment")}
+          onClick={checkout}
           disabled={cartProducts.length === 0}
         >
           Proceed to checkout →
         </button>
 
-        {!isLoggedIn && (
+        {showOrderMessage && !role && (
+          <div className="cart-order-message" role="alert">
+            <p>Log in or create an account to place your order.</p>
+            <div>
+              <button type="button" onClick={() => onNavigate("login")}>
+                Log in
+              </button>
+              <button type="button" onClick={() => onNavigate("register")}>
+                Create account
+              </button>
+            </div>
+          </div>
+        )}
+
+        {showOrderMessage && role && (
+          <p className="cart-order-message" role="alert">
+            Only customer accounts can place orders.
+          </p>
+        )}
+
+        {!role && !showOrderMessage && (
           <p className="cart-login">
             Already have an account?{" "}
             <button type="button" onClick={() => onNavigate("login")}>

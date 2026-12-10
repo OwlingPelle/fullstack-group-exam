@@ -8,7 +8,7 @@ import "./checkoutform.css";
 // so this component must be placed inside <Elements> on the payment page.
 type PropType = {
     formId : string; // so the pay button outside the form can submit it
-    onPaid : () => void; // called when the payment has gone through
+    onPaid : (paymentId : string) => void; // called when the payment has gone through
     setIsPaying : (isPaying : boolean) => void; // tells the page when we are paying
 };
 
@@ -49,7 +49,7 @@ const CheckoutForm = ({ formId, onPaid, setIsPaying } : PropType) => {
         }
 
         if (result.paymentIntent.status === "succeeded") {
-            onPaid();
+            onPaid(result.paymentIntent.id);
         }
     };
 
