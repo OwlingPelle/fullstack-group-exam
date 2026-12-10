@@ -19,6 +19,7 @@ interface LandingPageProps {
 
 function LandingPage({ onNavigate }: LandingPageProps) {
   const [isAboutOpen, setIsAboutOpen] = useState(false);
+  const [isLandingMusicPlaying, setIsLandingMusicPlaying] = useState(false);
   const [isAboutMusicPlaying, setIsAboutMusicPlaying] = useState(false);
   const [aboutAudioMessage, setAboutAudioMessage] = useState("");
 
@@ -27,15 +28,16 @@ function LandingPage({ onNavigate }: LandingPageProps) {
 
   const landingMusicStartedRef = useRef(false);
   const landingMusicStartingRef = useRef(false);
+  const landingMusicManuallyPausedRef = useRef(false);
 
-  // Start Landing Page music.
-  const playLandingMusic = useCallback(async (): Promise<void> => {
+  const playLandingMusic = useCallback(async (force = false): Promise<void> => {
     const audio = landingAudioRef.current;
 
     if (
       !audio ||
       landingMusicStartedRef.current ||
-      landingMusicStartingRef.current
+      landingMusicStartingRef.current ||
+      (landingMusicManuallyPausedRef.current && !force)
     ) {
       return;
     }
@@ -47,6 +49,7 @@ function LandingPage({ onNavigate }: LandingPageProps) {
 
       if (!audio.paused) {
         landingMusicStartedRef.current = true;
+        setIsLandingMusicPlaying(true);
       }
     } catch (error: unknown) {
       const errorName =
@@ -59,13 +62,14 @@ function LandingPage({ onNavigate }: LandingPageProps) {
       } else {
         console.error("[LandingPage] Music playback failed:", error);
       }
+
+      setIsLandingMusicPlaying(false);
     } finally {
       landingMusicStartingRef.current = false;
     }
   }, []);
 
-  // Pause Landing Page music.
-  function pauseLandingMusic(reset = false): void {
+  function pauseLandingMusic(reset = false, manual = false): void {
     const audio = landingAudioRef.current;
 
     if (!audio) {
@@ -74,6 +78,11 @@ function LandingPage({ onNavigate }: LandingPageProps) {
 
     audio.pause();
     landingMusicStartedRef.current = false;
+    setIsLandingMusicPlaying(false);
+
+    if (manual) {
+      landingMusicManuallyPausedRef.current = true;
+    }
 
     if (reset) {
       try {
@@ -84,7 +93,15 @@ function LandingPage({ onNavigate }: LandingPageProps) {
     }
   }
 
-  // Start About music and stop Landing Page music.
+  function handleLandingMusicToggle(): void {
+    if (isLandingMusicPlaying) {
+      pauseLandingMusic(false, true);
+    } else {
+      landingMusicManuallyPausedRef.current = false;
+      void playLandingMusic(true);
+    }
+  }
+
   async function playAboutMusic(): Promise<void> {
     pauseLandingMusic(true);
 
@@ -110,7 +127,6 @@ function LandingPage({ onNavigate }: LandingPageProps) {
     }
   }
 
-  // Pause About music.
   function pauseAboutMusic(reset = false): void {
     const audio = aboutAudioRef.current;
 
@@ -131,7 +147,6 @@ function LandingPage({ onNavigate }: LandingPageProps) {
     setIsAboutMusicPlaying(false);
   }
 
-  // Toggle About music.
   function handleAboutMusicToggle(): void {
     if (isAboutMusicPlaying) {
       pauseAboutMusic();
@@ -140,13 +155,11 @@ function LandingPage({ onNavigate }: LandingPageProps) {
     }
   }
 
-  // Open About.
   function handleOpenAbout(): void {
     setIsAboutOpen(true);
     void playAboutMusic();
   }
 
-  // Close About and return to Landing music.
   function handleCloseAbout(): void {
     pauseAboutMusic(true);
     setAboutAudioMessage("");
@@ -155,12 +168,13 @@ function LandingPage({ onNavigate }: LandingPageProps) {
     void playLandingMusic();
   }
 
-  // Handle audio file errors.
   function handleLandingAudioError(): void {
     console.error(
       "[LandingPage] Landing music file could not be loaded:",
       landingAudioRef.current?.error,
     );
+
+    setIsLandingMusicPlaying(false);
   }
 
   function handleAboutAudioError(): void {
@@ -196,7 +210,7 @@ function LandingPage({ onNavigate }: LandingPageProps) {
     };
   }, [playLandingMusic]);
 
-  // Retry playback after the visitor's first interaction.
+  // Retry playback after visitor interaction.
   useEffect(() => {
     if (isAboutOpen || landingMusicStartedRef.current) {
       return;
@@ -206,18 +220,17 @@ function LandingPage({ onNavigate }: LandingPageProps) {
       if (
         isAboutOpen ||
         landingMusicStartedRef.current ||
-        landingMusicStartingRef.current
+        landingMusicStartingRef.current ||
+        landingMusicManuallyPausedRef.current
       ) {
         return;
       }
 
       const target = event.target;
 
-      // Do not start Landing music when opening About
-      // or navigating to another page.
       if (
         target instanceof Element &&
-        target.closest(".hero__story-button, .bottom-nav")
+        target.closest(".hero__story-button, .hero__music-button, .bottom-nav")
       ) {
         return;
       }
@@ -285,6 +298,21 @@ function LandingPage({ onNavigate }: LandingPageProps) {
             <span className="hero__subtitle">CANTINA</span>
           </div>
         </div>
+
+        {/* Buttons stacked below the logo */}
+        <button
+          className="hero__music-button"
+          type="button"
+          onClick={handleLandingMusicToggle}
+          aria-pressed={isLandingMusicPlaying}
+          aria-label={
+            isLandingMusicPlaying
+              ? "Pause Landing Page music"
+              : "Play Landing Page music"
+          }
+        >
+          {isLandingMusicPlaying ? "MUSIC ON" : "MUSIC OFF"}
+        </button>
 
         <button
           className="hero__story-button"
