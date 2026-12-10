@@ -175,3 +175,11 @@ functions:
     events:
       - websocket:
           route: $default
+
+  chat:
+    handler: dist/functions/chat/chat.handler
+    timeout: 20
+    events:
+      - httpApi:
+          path: /chat
+          method: post
