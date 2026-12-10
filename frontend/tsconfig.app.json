@@ -17,6 +17,7 @@
     "jsx": "react-jsx",
 
     /* Linting */
+    "strict": true, // slår på alla strikta typkontroller, t.ex. att null/undefined måste hanteras
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "erasableSyntaxOnly": true,

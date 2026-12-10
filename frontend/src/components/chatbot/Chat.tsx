@@ -63,6 +63,7 @@ const Chat = () => {
                     ref={inputRef}
                     placeholder="Ask about our opening hours..."
                     aria-label="Your question"
+                    maxLength={200} // samma gräns som i backend (chat.mts)
                 />
                 {/* type="submit" = skickar formuläret (kör handleSubmit) */}
                 <button type="submit" className="chat__button">Send</button>

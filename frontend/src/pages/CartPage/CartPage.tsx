@@ -4,6 +4,7 @@ import { useCartStore } from '../../stores/cartStore'
 import { useMenuStore } from '../../stores/menuStore';
 import './CartPage.css'
 import Icon from "../../components/Icon";
+import BackButton from "../../components/backbutton/BackButton";
 
 interface CartPageProps {
   onNavigate: (page: "landing" | "menu" | "cart" | "payment" | "login" | "register" | "admin" | "staff" | "customer") => void
@@ -73,12 +74,10 @@ function CartPage({ onNavigate, role }: CartPageProps) {
   return (
     <main className="cart-page">
       <header className="cart-header">
-        <button
-          className="cart-back-button"
-          onClick={() => onNavigate("menu")}
-        >
-          ← Back
-        </button>
+
+      <div className="cart-back-button">
+        <BackButton onClick={() => onNavigate("menu")} label="Back to menu" />
+      </div>
 
         <p className="cart-eyebrow">YOUR ORDER</p>
         <h1>Your Cart</h1>

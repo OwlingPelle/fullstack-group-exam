@@ -19,8 +19,15 @@ import "./PaymentPage.css";
 // Our publishable TEST key from Stripe (starts with "pk_test_").
 // It comes from the file frontend/.env.local.
 // loadStripe is outside the component so Stripe only loads once.
+// developerTools: in test mode Stripe shows a "testing assistant" button
+// in the bottom right corner. It covered our pay button, so we turn it off.
+// (It never shows in live mode, so real customers never see it anyway.)
 const stripePromise = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY
-    ? loadStripe(import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY)
+    ? loadStripe(import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY, {
+        developerTools : {
+            assistant : { enabled : false },
+        },
+    })
     : null;
 
 // Stripe's card fields can't read our CSS, so we give them our colors here

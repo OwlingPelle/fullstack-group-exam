@@ -26,7 +26,7 @@ const Chatbot = () => {
             {isChatOpen && (
                 <section className="chatbot__window" aria-label="Chat with the Stars Cantina droid">
                     <header className="chatbot__header">
-                        <h3 className="chatbot__title">Cantina Droid</h3>
+                        <h3 className="chatbot__title">Cantina Droid of Wisdom</h3>
 
                         <button
                             type="button"
