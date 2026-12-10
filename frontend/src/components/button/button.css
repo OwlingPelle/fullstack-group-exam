@@ -1,9 +1,12 @@
 
 .button {
+    display: block;
     width: 100%;
+    max-width: 53.125rem;
+    margin: 0 auto;
     min-height: 58px;
     padding: 0 24px;
-    border-radius: 999px; /* fully round ends */
+    border-radius: 999px; 
     font-family: var(--font-label);
     font-size: 15px;
     font-weight: 500;

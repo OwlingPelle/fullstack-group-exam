@@ -3,6 +3,9 @@ import { chatChain } from "../../ai/chain.mjs";
 import { openingHours } from "../../data/openingHours.mjs";
 import { sendResponse, type HttpResponse } from "../../responses/index.mjs";
 
+// max antal tecken för fråga. (typ BOTskydd)
+const MAX_QUESTION_LENGTH: number = 200;
+
 // meddealnde i chatten
 interface ChatMessage {
     role: 'user' | 'assistant';
@@ -30,9 +33,16 @@ export const handler = async (event: APIGatewayProxyEventV2): Promise<HttpRespon
             return sendResponse(400, { message: 'Question missing.' });
         }
 
+        // om det finns en fråga, kolla max antal tecken.
+        if (body.question.length > MAX_QUESTION_LENGTH) {
+            return sendResponse(400, { message: `Question is too long. Must be max ${MAX_QUESTION_LENGTH} characters.` });
+        }
+
         // historik, de 10 senaste meddeleandena, sparar pengar
         const history: ChatMessage[] = Array.isArray(body.history)
-            ? body.history.slice(-10)
+            ? body.history
+                .filter((message) => typeof message.content === 'string' && message.content.length <= 1000)
+                .slice(-10)
             : [];
 
         // run chain

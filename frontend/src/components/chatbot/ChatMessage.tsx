@@ -16,7 +16,7 @@ const ChatMessage = ({ role, content }: PropType) => {
         }>
             <section className='chat-message__bubble'>
                 <span className='chat-message__sender'>
-                    { isOwnMessage ? 'You' : 'Cantina' }
+                    { isOwnMessage ? 'You' : 'Droid of Wisdom' }
                 </span>
                 <p className='chat-message__text'>{ content }</p>
             </section>

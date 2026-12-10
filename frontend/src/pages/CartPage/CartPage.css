@@ -11,27 +11,15 @@
 
 .cart-header {
   position: relative;
-  margin-bottom: 42px;
+  margin-bottom: 39px;
   padding-top: 12px;
   text-align: center;
 }
 
 .cart-back-button {
   position: absolute;
-  top: 12px;
+  top: 0.75rem;
   left: 0;
-  padding: 8px 0;
-  border: none;
-  background: transparent;
-  color: var(--color-text-muted);
-  font-family: var(--font-label);
-  font-size: 12px;
-  cursor: pointer;
-  transition: color 0.2s ease;
-}
-
-.cart-back-button:hover {
-  color: var(--color-orange);
 }
 
 .cart-eyebrow {

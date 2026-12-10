@@ -1,0 +1,3 @@
+# Alla adresser (/*) får index.html, så att React Router kan visa rätt sida.
+# 200 betyder att adressen i webbläsaren INTE ändras (det är ingen omdirigering, bara "visa den här filen").
+/*    /index.html    200

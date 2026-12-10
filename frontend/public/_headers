@@ -1,0 +1,6 @@
+# _headers – Netlify läser den här filen och lägger till headers på svaren.
+# "/*" betyder: gäller alla sidor i appen.
+# OBS: hela CSP:n måste stå på EN rad, annars förstår Netlify den inte.
+
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://js.stripe.com https://*.js.stripe.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://cantina-images-338184107928-eu-north-1-an.s3.eu-north-1.amazonaws.com; media-src 'self'; connect-src 'self' https://*.execute-api.eu-north-1.amazonaws.com wss://*.execute-api.eu-north-1.amazonaws.com https://api.stripe.com; frame-src https://js.stripe.com https://*.js.stripe.com https://hooks.stripe.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
