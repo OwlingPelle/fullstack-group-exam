@@ -68,7 +68,55 @@
     /* torn lower edge */
     -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 16px 100%;
     mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 16px 100%;
-    animation: receipt-print 0.9s ease-out;
+    /* waits for the hyperspace jump before it prints */
+    animation: receipt-print 0.9s ease-out 0.9s backwards;
+}
+
+/* hyperspace */
+
+.receipt__hyperspace {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    overflow: hidden;
+    pointer-events: none; /* never blocks the buttons */
+    background-color: #0b0814;
+    animation: receipt-arrive 0.4s ease-in 1s forwards;
+}
+
+.receipt__hyperspace span {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(to right, #0000, #bfe3ff, #fff);
+    transform-origin: left center;
+    opacity: 0;
+    animation: receipt-jump 1s ease-in forwards;
+}
+
+@keyframes receipt-jump {
+    from {
+        opacity: 0;
+        transform: translateX(2vmax) scaleX(0.05);
+    }
+
+    30% {
+        opacity: 1;
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(75vmax) scaleX(2);
+    }
+}
+
+@keyframes receipt-arrive {
+    to {
+        opacity: 0;
+        visibility: hidden;
+    }
 }
 
 .receipt__shop {
@@ -154,6 +202,10 @@
 @media (prefers-reduced-motion: reduce) {
     .receipt__paper {
         animation: none;
+    }
+
+    .receipt__hyperspace {
+        display: none;
     }
 }
 

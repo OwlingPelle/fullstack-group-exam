@@ -4,6 +4,7 @@ import {
   Navigate,
   Route,
   Routes,
+  useLocation,
   useNavigate,
 } from "react-router";
 import AdminPage from "./pages/AdminPage/AdminPage";
@@ -102,6 +103,9 @@ function getStoredSession(): AuthSession | null {
 
 function AppRoutes() {
   const navigate = useNavigate();
+  const location = useLocation();
+  // True when a guest left the cart to log in, so we can send them back
+  const [returnToCart, setReturnToCart] = useState(false);
   const [session, setSession] = useState<AuthSession | null>(getStoredSession);
   const [registrationNotice, setRegistrationNotice] = useState("");
   const fetchMenu = useMenuStore((state) => state.fetchMenu);
@@ -113,7 +117,18 @@ function AppRoutes() {
     fetchMenu();
   }, [fetchMenu]);
 
+  const pathAfterLogin = (role: AccountRole) =>
+    returnToCart && role === "customer" ? pagePaths.cart : rolePaths[role];
+
   function handleNavigate(page: AppPage) {
+    if (page === "login" || page === "register") {
+      const onAuthPage =
+        location.pathname === pagePaths.login ||
+        location.pathname === pagePaths.register;
+      if (!onAuthPage) setReturnToCart(location.pathname === pagePaths.cart);
+    } else {
+      setReturnToCart(false);
+    }
     if (page === "login" && session) {
       navigate(rolePaths[session.role]);
       return;
@@ -128,7 +143,7 @@ function AppRoutes() {
     );
     setSession(authenticatedSession);
     setRegistrationNotice("");
-    navigate(rolePaths[authenticatedSession.role]);
+    navigate(pathAfterLogin(authenticatedSession.role));
   }
 
   function handleRegistered(username: string) {
@@ -207,17 +222,22 @@ function AppRoutes() {
         element={
           <CartPage
             onNavigate={handleNavigate}
-            isLoggedIn={session !== null}
+            role={session?.role}
           />
         }
       />
       <Route
         path="/payment"
         element={
-          <PaymentPage
-            onBack={() => navigate(pagePaths.cart)}
-            onPaid={handlePaymentComplete}
-          />
+          // Only customers can pay, so that every paid order is saved
+          session?.role === "customer" ? (
+            <PaymentPage
+              onBack={() => navigate(pagePaths.cart)}
+              onPaid={handlePaymentComplete}
+            />
+          ) : (
+            <Navigate to={pagePaths.cart} replace />
+          )
         }
       />
       <Route
@@ -235,7 +255,7 @@ function AppRoutes() {
         path="/login"
         element={
           session ? (
-            <Navigate to={rolePaths[session.role]} replace />
+            <Navigate to={pathAfterLogin(session.role)} replace />
           ) : (
             <LoginPanel
               mode="login"
@@ -251,7 +271,7 @@ function AppRoutes() {
         path="/register"
         element={
           session ? (
-            <Navigate to={rolePaths[session.role]} replace />
+            <Navigate to={pathAfterLogin(session.role)} replace />
           ) : (
             <LoginPanel
               mode="register"

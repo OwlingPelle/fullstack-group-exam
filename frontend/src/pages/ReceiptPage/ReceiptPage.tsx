@@ -4,7 +4,7 @@ import type { OrderLineType } from "../../types/payment.types";
 import "./ReceiptPage.css";
 
 export type Receipt = {
-    paymentId : string; // Stripe's id for the payment
+    paymentId? : string; // Stripe's id, only known right after paying
     orderId? : string; // only when the order was saved in DynamoDB
     createdAt : string;
     lines : OrderLineType[];
@@ -16,6 +16,13 @@ type PropType = {
     doneLabel : string;
     onDone : () => void;
 };
+
+// Stars for the hyperspace jump. The numbers just spread them out evenly.
+const stars = Array.from({ length : 70 }, (_, i) => ({
+    angle : (i * 137.5) % 360,
+    delay : (i % 7) * 0.05,
+    distance : 8 + (i % 9) * 3,
+}));
 
 const ReceiptPage = ({ doneLabel, onDone } : PropType) => {
 
@@ -33,6 +40,20 @@ const ReceiptPage = ({ doneLabel, onDone } : PropType) => {
 
     return (
         <main className="receipt page-frame">
+            {/* Hyperspace jump when the page opens. Only decoration */}
+            <div className="receipt__hyperspace" aria-hidden="true">
+                {stars.map((star, i) => (
+                    <span
+                        key={ i }
+                        style={{
+                            rotate : `${ star.angle }deg`,
+                            animationDelay : `${ star.delay }s`,
+                            width : `${ star.distance }vmax`,
+                        }}
+                    />
+                ))}
+            </div>
+
             <header className="receipt__header">
                 <p className="receipt__eyebrow">Thank you</p>
                 <h1 className="receipt__title">Receipt</h1>
@@ -68,9 +89,11 @@ const ReceiptPage = ({ doneLabel, onDone } : PropType) => {
 
                     <p className="receipt__stamp">Paid</p>
 
-                    <p className="receipt__center receipt__reference">
-                        Stripe: { receipt.paymentId }
-                    </p>
+                    {receipt.paymentId && (
+                        <p className="receipt__center receipt__reference">
+                            Stripe: { receipt.paymentId }
+                        </p>
+                    )}
 
                     {/* Only decoration */}
                     <div className="receipt__barcode" aria-hidden="true" />
