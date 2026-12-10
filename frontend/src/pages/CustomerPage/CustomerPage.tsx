@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router";
 import BottomNav from "../../components/BottomNav";
 import AccountSettingsModal from "../../components/AccountSettingsModal";
 import {
@@ -10,6 +11,7 @@ import {
 import type { OrderRecord, OrderStatus } from "../../types/order.types";
 import "../AdminPage/AdminPage.css";
 import "./CustomerPage.css";
+import type { Receipt } from "../ReceiptPage/ReceiptPage";
 
 type CustomerPageProps = {
   username: string;
@@ -207,6 +209,19 @@ function CustomerPage({
 function CustomerOrderCard({ order }: { order: OrderRecord }) {
   const activeStep = orderSteps.indexOf(order.status);
   const progress = (activeStep / (orderSteps.length - 1)) * 100;
+  const navigate = useNavigate();
+
+  const showReceipt = () => {
+    // Prices are stored in öre, the receipt shows kronor
+    const receipt: Receipt = {
+      orderId: order.orderId,
+      createdAt: order.createdAt,
+      lines: order.items.map((item) => ({ ...item, price: item.price / 100 })),
+      total: order.totalPrice / 100,
+      saveFailed: false,
+    };
+    navigate("/receipt", { state: receipt });
+  };
 
   return (
     <article className="customer-order-card">
@@ -255,6 +270,13 @@ function CustomerOrderCard({ order }: { order: OrderRecord }) {
         <span>Total</span>
         <strong>{(order.totalPrice / 100).toFixed(2)} kr</strong>
       </p>
+      <button
+        className="admin-button admin-button--quiet"
+        onClick={showReceipt}
+        type="button"
+      >
+        Show receipt
+      </button>
     </article>
   );
 }

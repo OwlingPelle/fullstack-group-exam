@@ -19,18 +19,25 @@ import "./PaymentPage.css";
 // Our publishable TEST key from Stripe (starts with "pk_test_").
 // It comes from the file frontend/.env.local.
 // loadStripe is outside the component so Stripe only loads once.
+// developerTools: in test mode Stripe shows a "testing assistant" button
+// in the bottom right corner. It covered our pay button, so we turn it off.
+// (It never shows in live mode, so real customers never see it anyway.)
 const stripePromise = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY
-    ? loadStripe(import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY)
+    ? loadStripe(import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY, {
+        developerTools : {
+            assistant : { enabled : false },
+        },
+    })
     : null;
 
 // Stripe's card fields can't read our CSS, so we give them our colors here
 const appearance : Appearance = {
     theme : "night",
     variables : {
-        colorPrimary : "#ee6b2f", // --color-orange
-        colorBackground : "#241b30", // --color-surface
-        colorText : "#f3e7cf", // --color-text
-        colorDanger : "#d9432f", // --color-red
+        colorPrimary : "#ee6b2f", 
+        colorBackground : "#241b30", 
+        colorText : "#f3e7cf", 
+        colorDanger : "#d9432f", 
         fontFamily : "Work Sans, sans-serif",
         borderRadius : "14px",
     },
@@ -46,7 +53,7 @@ const FORM_ID = "checkout-form";
 
 type PropType = {
     onBack : () => void; // called when the back button is pressed
-    onPaid : () => void; // called when the payment has gone through
+    onPaid : (paymentId : string) => void; // called when the payment has gone through
 };
 
 //----------------------------------------------------------------------------------------------
