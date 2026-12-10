@@ -14,6 +14,7 @@ import MenuPage from "./pages/MenuPage/MenuPage";
 import StaffPage from "./pages/StaffPage/StaffPage";
 import CartPage from "./pages/CartPage/CartPage";
 import PaymentPage from "./pages/PaymentPage/PaymentPage";
+import ReceiptPage, { type Receipt } from "./pages/ReceiptPage/ReceiptPage";
 import { useMenuStore } from "./stores/menuStore";
 import { useCartStore } from "./stores/cartStore";
 import type { AccountRole, AuthSession } from "./api/auth";
@@ -24,6 +25,7 @@ type AppPage =
   | "menu"
   | "cart"
   | "payment"
+  | "receipt"
   | "login"
   | "register"
   | "admin"
@@ -37,6 +39,7 @@ const pagePaths: Record<AppPage, string> = {
   menu: "/menu",
   cart: "/cart",
   payment: "/payment",
+  receipt: "/receipt",
   login: "/login",
   register: "/register",
   admin: "/admin",
@@ -103,6 +106,7 @@ function AppRoutes() {
   const fetchMenu = useMenuStore((state) => state.fetchMenu);
   const clearCart = useCartStore((state) => state.clear);
   const cartItems = useCartStore((state) => state.items);
+  const menuItems = useMenuStore((state) => state.menuItems);
 
   useEffect(() => {
     fetchMenu();
@@ -147,7 +151,20 @@ function AppRoutes() {
     setSession(updatedSession);
   }, [session]);
 
-  async function handlePaymentComplete() {
+  async function handlePaymentComplete(paymentId: string) {
+    const lines = menuItems.flatMap((item) => {
+      const quantity = cartItems[item.id];
+      return quantity
+        ? [{ id: item.id, name: item.name, price: item.price, quantity }]
+        : [];
+    });
+    let receipt: Receipt = {
+      paymentId,
+      createdAt: new Date().toISOString(),
+      lines,
+      total: lines.reduce((sum, line) => sum + line.price * line.quantity, 0),
+      saveFailed: false,
+    };
     const orderItems = Object.entries(cartItems).map(([id, quantity]) => ({
       id,
       quantity,
@@ -155,17 +172,23 @@ function AppRoutes() {
 
     if (session?.role === "customer" && orderItems.length > 0) {
       try {
-        await createOrder(session.token, orderItems);
+        // The saved order from DynamoDB. Prices are stored in öre.
+        const order = await createOrder(session.token, orderItems);
+        receipt = {
+          ...receipt,
+          orderId: order.orderId,
+          createdAt: order.createdAt,
+          lines: order.items.map((line) => ({ ...line, price: line.price / 100 })),
+          total: order.totalPrice / 100,
+        };
       } catch (error) {
         console.error("Could not save the order:", error);
+        receipt.saveFailed = true;
       }
-      clearCart();
-      navigate(pagePaths.customer);
-      return;
     }
 
     clearCart();
-    navigate(pagePaths.landing);
+    navigate(pagePaths.receipt, { state: receipt });
   }
 
   return (
@@ -193,6 +216,17 @@ function AppRoutes() {
           <PaymentPage
             onBack={() => navigate(pagePaths.cart)}
             onPaid={handlePaymentComplete}
+          />
+        }
+      />
+      <Route
+        path="/receipt"
+        element={
+          <ReceiptPage
+            doneLabel={session?.role === "customer" ? "See my orders" : "Back to start"}
+            onDone={() =>
+              navigate(session?.role === "customer" ? pagePaths.customer : pagePaths.landing)
+            }
           />
         }
       />

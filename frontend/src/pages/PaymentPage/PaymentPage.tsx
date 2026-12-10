@@ -46,7 +46,7 @@ const FORM_ID = "checkout-form";
 
 type PropType = {
     onBack : () => void; // called when the back button is pressed
-    onPaid : () => void; // called when the payment has gone through
+    onPaid : (paymentId : string) => void; // called when the payment has gone through
 };
 
 //----------------------------------------------------------------------------------------------
