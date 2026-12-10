@@ -1,20 +1,32 @@
 import { useState } from "react";
+import { useLocation } from "react-router";  // läser av vilken sida vi är på
 import Icon from "../Icon";
 import Chat from "./Chat";
 import "./chatbot.css";
 
+// NYTT: sidorna där chatboten ska synas ("/" = startsidan)
+const visiblePaths: string[] = ["/", "/menu"];
 
 const Chatbot = () => {
     // false = chatten är stängd när sidan laddas
     const [isChatOpen, setIsChatOpen] = useState<boolean>(false);
 
+    // NYTT: location.pathname = adressen vi är på, t.ex. "/menu" eller "/cart"
+    const location = useLocation();
+
+        // NYTT: är vi INTE på en av sidorna i listan? Visa ingenting.
+    // (return null = komponenten ritar inte ut något alls)
+    if (!visiblePaths.includes(location.pathname)) {
+        return null;
+    }
+
     return (
         <div className="chatbot">
             {/* isChatOpen true? fönstrer visas */}
             {isChatOpen && (
-                <section className="chatbot__window" aria-label="Chat with the Stars Cantina assistant">
+                <section className="chatbot__window" aria-label="Chat with the Stars Cantina droid">
                     <header className="chatbot__header">
-                        <h3 className="chatbot__title">Cantina Assistant</h3>
+                        <h3 className="chatbot__title">Cantina Droid</h3>
 
                         <button
                             type="button"
@@ -38,7 +50,7 @@ const Chatbot = () => {
                 onClick={() => setIsChatOpen((prev: boolean) => !prev)}
                 aria-label={isChatOpen ? "Close chat" : "Open chat"}
             >
-                <Icon name="chat" className="chatbot__icon" />
+                <Icon name="droid" className="chatbot__icon" />
             </button>
         </div>
     );

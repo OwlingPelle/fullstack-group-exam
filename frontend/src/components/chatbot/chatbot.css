@@ -2,7 +2,7 @@
     position: fixed;
     bottom: 7rem; 
     right: 1.5rem;
-    z-index: 1000;
+    z-index: 150;
     display: flex;
     flex-direction: column;
     align-items: flex-end;
@@ -10,27 +10,51 @@
 }
 
 .chatbot__button {
-    width: 3rem;
+    width: 3.5rem;
     aspect-ratio: 1;
+    padding: 0;
     border: none;
-    border-radius: 50%;
-    background-color: var(--color-orange);
-    color: var(--color-text);
+    background: none;
+    color: var(--color-orange); 
     cursor: pointer;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
 }
 
 .chatbot__button:hover {
     transform: scale(110%);
 }
 
-
 .chatbot__icon {
-    width: 1.625rem;
-    height: 1.625rem;
+    width: 100%;
+    height: 100%;
+    animation: droid-hover 2.5s ease-in-out infinite;
+    filter: drop-shadow(0 0 0.6rem var(--color-bg));
+}
+
+.droid-visor {
+    fill: var(--color-bg);
+}
+
+.droid-light {
+    fill: var(--color-light-orange);
+}
+
+.droid-thruster {
+    stroke: var(--color-light-orange);
+}
+
+@keyframes droid-hover {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-0.2rem);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .chatbot__icon {
+        animation: none;
+    }
 }
 
 .chatbot__window {
@@ -40,7 +64,7 @@
     max-height: calc(100vh - 8rem);
     display: flex;
     flex-direction: column;
-    background-color: var(--color-surface);
+    background-color: rgba(36, 27, 48, 0.85);
     border: 1px solid var(--color-border);
     border-radius: 1rem;
     overflow: hidden;

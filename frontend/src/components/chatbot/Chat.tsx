@@ -1,5 +1,5 @@
 import { useRef, useEffect } from "react";
-import type { FormEvent } from "react";
+import type { SubmitEvent } from "react";
 import ChatMessage from "./ChatMessage";
 import Loading from "./Loading";
 import { useChat } from "../../hooks/useChat";
@@ -21,7 +21,7 @@ const Chat = () => {
     }, [messages, isLoading]);
 
     // körs när man trycker enter. FormEvent<HTMLFormElement> = "ett event från ett formulär"
-    const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
+    const handleSubmit = (event: SubmitEvent<HTMLFormElement>): void => {
         //sxtoppa sidan från att laddas om
         event.preventDefault();
 

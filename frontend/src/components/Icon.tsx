@@ -1,7 +1,7 @@
 import type { SVGProps } from "react";
 
 // 'home' is included in the available icon names.
-export type IconName = "cart" | "menu" | "user" | "home" | "planet" | "lock" | "arrow-left" | "remove" | "chat" | "close";
+export type IconName = "cart" | "menu" | "user" | "home" | "planet" | "lock" | "arrow-left" | "remove" | "chat" | "close" | "droid";
 
 interface IconProps extends SVGProps<SVGSVGElement> {
   name: IconName;
@@ -76,10 +76,24 @@ function Icon({ name, ...props }: IconProps) {
   );
 }
 
+  // if (name === "menu") {
+  //   return (
+  //     <svg {...sharedProps}>
+  //       <path d="M4 6h16M4 12h16M4 18h16" />
+  //     </svg>
+  //   );
+  // }
+
+    // Kniv och gaffel – ikonen för menysidan i bottenmenyn
   if (name === "menu") {
     return (
       <svg {...sharedProps}>
-        <path d="M4 6h16M4 12h16M4 18h16" />
+        {/* Gaffelns huvud: en U-form med tre pinnar */}
+        <path d="M6 3v5a2 2 0 0 0 4 0V3" />
+        {/* Gaffelns mittpinne och skaft */}
+        <path d="M8 3v18" />
+        {/* Kniven: rundat blad till vänster, rakt skaft nedåt */}
+        <path d="M17 21V3c-2 1.5-3 4.5-3 9h3" />
       </svg>
     );
   }
@@ -111,7 +125,7 @@ function Icon({ name, ...props }: IconProps) {
     );
   }
 
-  // Pratbubbla – öppnar chatten
+  // Pratbubbla: öppnar chatten
   if (name === "chat") {
     return (
       <svg {...sharedProps}>
@@ -120,11 +134,32 @@ function Icon({ name, ...props }: IconProps) {
     );
   }
 
-  // Kryss – stänger chatten
+  // krysss – stänger chatten
   if (name === "close") {
     return (
       <svg {...sharedProps}>
         <path d="M6 6l12 12M18 6L6 18" />
+      </svg>
+    );
+  }
+
+    // svävande droid med hjälp av ai:
+  if (name === "droid") {
+    return (
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" {...props}>
+        {/* Antenn med en lysande kula i toppen */}
+        <path d="M12 3.5v2.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+        <circle cx="12" cy="2.5" r="1.2" className="droid-light" />
+        {/* Öron på sidorna */}
+        <rect x="2.5" y="9.5" width="2" height="4" rx="1" fill="currentColor" />
+        <rect x="19.5" y="9.5" width="2" height="4" rx="1" fill="currentColor" />
+        {/* Huvudet/kroppen */}
+        <rect x="4" y="6" width="16" height="11" rx="5" fill="currentColor" />
+        {/* Mörkt visir med ett lysande öga */}
+        <rect x="7.5" y="9" width="9" height="4.5" rx="2.25" className="droid-visor" />
+        <circle cx="12" cy="11.25" r="1.3" className="droid-light" />
+        {/* Svävstrålar under – droiden har inga ben */}
+        <path d="M9.5 19.5h5M11 22h2" className="droid-thruster" strokeWidth="1.5" strokeLinecap="round" />
       </svg>
     );
   }

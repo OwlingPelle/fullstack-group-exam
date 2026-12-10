@@ -63,33 +63,26 @@ function OmOss({
             </h2>
 
             <p>
-              I ett kallt land som heter Sverige. Fick ett par studenter en
-              jobbig uppgift att skapa ett grupp arbete. Ont anat behövde vi
-              skapa en sista grupp arbete. Alla eleverna i Karlstad var redan
-              trötta och slitna av allt arbete och errors. Men nu är målet nära.{" "}
-              <br /> Vincent , per , boss och leo har nu en sista utmaning att
-              skapa ett projekt för att få Jesper kjesaren av uppgifter och
-              härskare på Karlstad Universitet.
+              In a cold land called Sweden, four unsuspecting students were given the arduous task of completing one final, grueling group project. The students were already weary and worn out from all the hard work and countless error messages. But now, the finish line was in sight.
+            </p>
+            <p>
+              Vincent, Per, Boss, and Leo faced one last challenge: to create a project that would satisfy Jesper — the Emperor of Assignments and the Ruler of the Educational Realm.
+            </p>
+            <p>
+              The emperor – Jesper – is a fair Emperor but very with high expectations, governing all student groups with an iron fist and his signature, recurring refrain:         <br /><br />"It’s not that difficult — really!"
+            </p>
+            <p>
+              Stars Cantina is a place where tired students and teachers can gather to unwind, accompanied by music, good food, and drinks. It is a place where everyone is welcome — provided they pay.
+            </p>
+            <p>
+              This is the tale of how Vincent, Per, Boss, and Leo survived their education and the class of 2025.
+            </p>
+            <p className="music-credits">
+              The music is sourced from luis_humanoide and Pixabay and is used as part of a school project assigned by Folkuniversitetet in Karlstad. Rights to the music belong to their respective copyright holders.
             </p>
 
-            <p>
-              Jesper är kjesaren av utbilldingen. Rättvist kjesare med goda
-              förväntingar styr Jesper över alla grupper med en hård hanske av
-              "Det är inte så svårt"
-            </p>
 
-            <p>
-              Star Cantin är platsen där trött elever och lärare kan mötas för
-              att ta sig en avkoppling, med musik, mat, drycker. En plats där
-              alla är välkommna så länge man betalar. Alla musik rättighter går
-              till luis_humanoide och pixabay. Och musiken används för skol
-              projekt som är tilldelad av Karlstad folkuniversitetet.
-            </p>
-
-            <p>
-              Dett är sagan om hur Vincent , Per , Boss & Leo överlevde klass
-              kullen år 2026.
-            </p>
+            
           </div>
         </div>
       </main>
