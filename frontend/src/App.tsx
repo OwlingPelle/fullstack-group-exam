@@ -19,6 +19,7 @@ import { useMenuStore } from "./stores/menuStore";
 import { useCartStore } from "./stores/cartStore";
 import type { AccountRole, AuthSession } from "./api/auth";
 import { createOrder } from "./api/orders.api";
+import Chatbot from "./components/chatbot/Chatbot";
 
 type AppPage =
   | "landing"
@@ -320,6 +321,7 @@ function App() {
   return (
     <BrowserRouter>
       <AppRoutes />
+      <Chatbot />
     </BrowserRouter>
   );
 }

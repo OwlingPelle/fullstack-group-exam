@@ -27,10 +27,10 @@ const stripePromise = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY
 const appearance : Appearance = {
     theme : "night",
     variables : {
-        colorPrimary : "#ee6b2f", // --color-orange
-        colorBackground : "#241b30", // --color-surface
-        colorText : "#f3e7cf", // --color-text
-        colorDanger : "#d9432f", // --color-red
+        colorPrimary : "#ee6b2f", 
+        colorBackground : "#241b30", 
+        colorText : "#f3e7cf", 
+        colorDanger : "#d9432f", 
         fontFamily : "Work Sans, sans-serif",
         borderRadius : "14px",
     },

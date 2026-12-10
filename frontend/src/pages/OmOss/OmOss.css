@@ -130,6 +130,10 @@
   will-change: transform, opacity;
 }
 
+.music-credits {
+  font-size: .9rem;
+}
+
 .about__crawl-content p {
   margin-bottom: 1.6rem;
 }
