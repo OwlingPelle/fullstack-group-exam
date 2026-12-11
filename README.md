@@ -14,6 +14,8 @@ A full-stack cantina ordering application built as a group project.
 - **Frontend:** React, TypeScript, and Vite. The app provides the customer ordering flow and staff/admin tools, and uses Stripe for payment and WebSockets for live order updates.
 - **Backend:** TypeScript AWS Lambda functions deployed with Serverless Framework. The HTTP API handles menu, account, order, payment, and chat requests; a WebSocket API supports order tracking.
 - **Data and services:** DynamoDB stores application data. The frontend reads the backend address from `VITE_API_URL`; configure the WebSocket address with `VITE_WS_URL`.
+- **Payments (Stripe):** The backend validates the cart against the menu in DynamoDB and creates a Stripe PaymentIntent (`/create-payment-intent`). The frontend shows Stripe's payment form and confirms the payment. The backend uses `STRIPE_SECRET_KEY`; the frontend uses `VITE_STRIPE_PUBLISHABLE_KEY`. Use Stripe's test card 4242 4242 4242 4242 with any future date and CVC.
+- **AI chatbot (AWS Bedrock):** The chat bubble sends questions to `/chat`, where a LangChain chain calls Amazon Nova Micro on AWS Bedrock (`eu-north-1`). For now it only answers questions about the cantina's opening hours.
 
 For backend setup, environment variables, and deployment instructions, see [backend/README-backend-setup.md](backend/README-backend-setup.md).
 
