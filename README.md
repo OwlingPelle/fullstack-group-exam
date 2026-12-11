@@ -6,7 +6,7 @@ A full-stack cantina ordering application built as a group project.
 
 - [Figma brainstorming board](https://www.figma.com/board/UWVxVV2ILh6bt3UT02E5AC/FullstackApp?node-id=0-1&p=f&t=5HZK1lX6jMYvMSIh-0)
 - [Published frontend application](https://fullstack-cantina.netlify.app/)
-- [Backend API base URL (placeholder)](https://YOUR_API_ID.execute-api.eu-north-1.amazonaws.com) — replace this example with the deployed API Gateway URL.
+- [Backend API base URL (placeholder)](https://52k1gg8x3b.execute-api.eu-north-1.amazonaws.com/) — replace this example with the deployed API Gateway URL.
 - [GitHub repository](https://github.com/OwlingPelle/fullstack-group-exam)
 
 ## Technical overview
